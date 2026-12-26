@@ -62,8 +62,25 @@ class Waiter:
         self.reason = ""
         self.since = 0
         self.leading = False
+        self.spans = []
+        self.last = 0
 
-    def wait(self, reason, quiet=0):
+    def account(self, cause, start):
+        end = time.time()
+        if self.spans and self.spans[-1][0] == cause and start - self.spans[-1][2] < 10:
+            self.spans[-1][2] = end
+        else:
+            self.spans.append([cause, start, end])
+
+    def total(self):
+        return sum(end - start for cause, start, end in self.spans)
+
+    def flush(self):
+        spans, self.spans = self.spans, []
+
+        return spans
+
+    def wait(self, reason, cause, quiet=0):
         now = time.time()
         if reason != self.reason:
             self.reason, self.since, self.said = reason, now, 0
@@ -74,8 +91,11 @@ class Waiter:
                 write_atomic(self.status, {"reason": reason})
         if now > self.end:
             raise Expired(t("expired", limit=self.limit, reason=reason))
+        if screen.live():
+            screen.stage(t(f"cause_{cause}"), screen.leader, screen.merged)
         screen.tick()
         time.sleep(POLL)
+        self.account(cause, now)
 
 
 @contextlib.contextmanager
@@ -84,13 +104,13 @@ def slot(owner, need_mb, waiter):
         folder = system.home() / "slots"
         taken = next((path for path in (folder / f"{number}" for number in range(SLOTS)) if try_lock(path, owner)), None)
         if not taken:
-            waiter.wait(t("slots_busy", slots=SLOTS))
+            waiter.wait(t("slots_busy", slots=SLOTS), "slot")
             continue
         available = system.free_mb() if need_mb else 0
         if available >= need_mb:
             break
         unlock(taken)
-        waiter.wait(t("low_memory", free=available, need=need_mb))
+        waiter.wait(t("low_memory", free=available, need=need_mb), "slot")
     try:
         yield
     finally:

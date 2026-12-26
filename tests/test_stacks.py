@@ -1,8 +1,10 @@
 import json
 import os
 import sys
+from pathlib import Path
 
 from dwmt import system
+from dwmt.files import read_json
 
 
 def test_pytest_reruns_only_files_that_import_the_change(box):
@@ -75,3 +77,19 @@ def test_pytest_runs_failed_first_then_fastest(box):
     (root / "tests" / "extra.txt").write_text("changed", encoding="utf-8")
     box.finish(box.start("final", "lead", root=root))
     assert (box.path / "order.txt").read_text().split()[3:] == ["c_red", "b_fast", "a_slow"]
+
+
+def test_a_briefly_busy_file_is_read_not_taken_for_missing(tmp_path, monkeypatch):
+    target = tmp_path / "answer.json"
+    target.write_text('{"code": 0}', encoding="utf-8")
+    real, calls = Path.read_text, []
+
+    def busy_once(path, *args, **kwargs):
+        calls.append(path)
+        if len(calls) == 1:
+            raise PermissionError(32, "busy", str(path))
+
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", busy_once)
+    assert read_json(target) == {"code": 0}

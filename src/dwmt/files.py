@@ -24,10 +24,15 @@ def write_atomic(path, data):
 
 
 def read_json(path):
-    try:
-        return json.loads(path.read_text(encoding="utf-8-sig"))
-    except (FileNotFoundError, PermissionError):
-        return None
+    for attempt in range(50):
+        try:
+            return json.loads(path.read_text(encoding="utf-8-sig"))
+        except FileNotFoundError:
+            return None
+        except PermissionError:
+            if attempt == 49:
+                raise
+            time.sleep(0.05)
 
 
 def remove(path):

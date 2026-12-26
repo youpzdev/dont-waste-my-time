@@ -1,10 +1,11 @@
+import contextlib
 import json
 import os
 import time
 import traceback
 import uuid
 
-from dwmt import system
+from dwmt import blocked, system
 from dwmt.errors import BuildFailed, Expired, Infra
 from dwmt.files import read_json, remove, write_atomic
 from dwmt.locks import Waiter, owner_of, read_lock, slot, try_lock, unlock
@@ -56,8 +57,9 @@ def select(project, request):
 
 
 class Batch:
-    def __init__(self, project, requests, waiter):
+    def __init__(self, project, requests, waiter, leader):
         self.project = project
+        self.leader = leader
         self.requests = requests
         self.waiter = waiter
         self.started = time.time()
@@ -77,8 +79,8 @@ class Batch:
             self.tree = project.tree()
 
     def stage(self, text):
-        screen.stage(text, self.requests[0]["who"], len(self.requests))
-        write_atomic(self.project.status, {"leader": self.requests[0]["who"], "merged": len(self.requests), "stage": text})
+        screen.stage(text, self.leader, len(self.requests))
+        write_atomic(self.project.status, {"leader": self.leader, "merged": len(self.requests), "stage": text})
 
     def split(self, jobs, cache, hashes):
         todo = set()
@@ -105,17 +107,17 @@ class Batch:
         hashes = self.project.hashes(jobs)
         if not self.split(jobs, cache, hashes):
             return
-        owner = f"dwmt-{self.requests[0]['who']}"
+        owner = f"dwmt-{self.leader}"
         with slot(owner, 0, self.waiter):
             self.stage(t("stage_editor"))
-            began = time.time()
+            began, held = time.time(), self.waiter.total()
             for index in sorted({job[0] for job in self.split(jobs, cache, hashes)}):
                 stack = self.project.stacks[index]
                 stack.build(self.waiter)
                 if isinstance(stack, Unity):
                     self.builds_skipped += stack.skipped_build
                     self.builds += not stack.skipped_build
-            self.build_seconds = time.time() - began
+            self.build_seconds = time.time() - began - (self.waiter.total() - held)
         self.refused = {}
         hashes = self.project.hashes(jobs)
         todo = self.split(jobs, cache, hashes)
@@ -127,9 +129,9 @@ class Batch:
                 continue
             with slot(owner, stack.min_free_mb, self.waiter):
                 self.stage(t("stage_tests", stack=stack.name))
-                began = time.time()
+                began, held = time.time(), self.waiter.total()
                 results = stack.run(run, self.waiter)
-                self.run_seconds += time.time() - began
+                self.run_seconds += time.time() - began - (self.waiter.total() - held)
             if isinstance(stack, Unity):
                 self.grouped += len(run) - len({suite.split("/")[0] for suite, part in run})
             for key in wanted:
@@ -202,7 +204,7 @@ class Batch:
     def finish(self, request, code, lines, figures):
         report = {"code": code, "lines": lines}
         journal(self.project, who=request["who"], kind=request["kind"], code=code, batch=self.id,
-                merged=len(self.requests), wait=self.started - request["time"], build=self.build_seconds,
+                merged=len(self.requests), waits=blocked.attribute(self.project, request["time"], self.started, time.time()), build=self.build_seconds,
                 run=self.run_seconds, tests=self.test_seconds, builds=self.builds, skipped_builds=self.builds_skipped,
                 grouped=self.grouped, jobs=len(request["jobs"]), again=request["again"], **figures)
         write_atomic(self.project.results / f"{request['id']}.json", report)
@@ -212,8 +214,9 @@ class Batch:
 def pending(project):
     found = []
     for path in project.results.glob("*.json"):
-        if time.time() - path.stat().st_mtime > 86400:
-            remove(path)
+        with contextlib.suppress(FileNotFoundError):
+            if time.time() - path.stat().st_mtime > 86400:
+                remove(path)
     for path in sorted(project.queue.glob("*.json")):
         request = read_json(path)
         if request is None:
@@ -227,12 +230,12 @@ def pending(project):
     return sorted(found, key=lambda request: request["time"])
 
 
-def lead(project, own, waiter):
+def lead(project, own, waiter, leader):
     requests = pending(project)
     batch = None
     empty = {"cached": 0, "saved_cache": 0, "shared": 0, "saved_shared": 0}
     try:
-        batch = Batch(project, requests, waiter)
+        batch = Batch(project, requests, waiter, leader)
         for request in requests:
             if request["kind"] in ("final", "affected"):
                 select(project, request)
@@ -242,6 +245,7 @@ def lead(project, own, waiter):
         batch.execute()
         answers = [(request, *batch.answer(request)) for request in requests]
     except Expired:
+        blocked.append(project, waiter.flush())
         (project.queue / f"{own}.json").unlink(missing_ok=True)
         raise
     except BuildFailed as error:
@@ -250,6 +254,7 @@ def lead(project, own, waiter):
         answers = [(request, 3, [t("infra", error=error)], empty) for request in requests]
     except Exception:
         answers = [(request, 3, [t("crashed", trace=traceback.format_exc())], empty) for request in requests]
+    blocked.append(project, waiter.flush())
     for answer in answers:
         batch.finish(*answer)
 
@@ -260,9 +265,9 @@ def watch(project, waiter):
     if status and "stage" in status:
         screen.stage(status["stage"], status["leader"], status["merged"])
     if status and "reason" in status:
-        waiter.wait(t("leader_waits", holder=holder, reason=status["reason"]), quiet=5)
+        waiter.wait(t("leader_waits", holder=holder, reason=status["reason"]), "lock", quiet=5)
     else:
-        waiter.wait(t("lock_held", holder=holder), quiet=5)
+        waiter.wait(t("lock_held", holder=holder), "lock", quiet=5)
 
 
 def submit(project, kind, who, filters, again, wait):
@@ -278,7 +283,7 @@ def submit(project, kind, who, filters, again, wait):
     mine = project.queue / f"{request['id']}.json"
     answer = project.results / mine.name
     if kind == "draft" and not again:
-        batch = Batch(project, [request], None)
+        batch = Batch(project, [request], None, who)
         if not batch.split(jobs, read_json(project.cache) or {}, project.hashes(jobs)):
             batch.finish(request, *batch.answer(request))
             report = read_json(answer)
@@ -293,7 +298,7 @@ def submit(project, kind, who, filters, again, wait):
                 waiter.leading = True
                 try:
                     if not answer.exists():
-                        lead(project, request["id"], waiter)
+                        lead(project, request["id"], waiter, who)
                 finally:
                     waiter.leading = False
                     project.status.unlink(missing_ok=True)
@@ -302,8 +307,11 @@ def submit(project, kind, who, filters, again, wait):
             watch(project, waiter)
         report = read_json(answer)
     except Expired:
+        if waiter.leading or any(cause != "lock" for cause, start, end in waiter.spans):
+            blocked.append(project, waiter.flush())
+        now = time.time()
         journal(project, who=who, kind=kind, code=3, batch=uuid.uuid4().hex[:8], merged=1,
-                wait=time.time() - request["time"], jobs=len(jobs))
+                waits=blocked.attribute(project, request["time"], now, now), jobs=len(jobs))
         raise
     finally:
         remove(mine)
@@ -323,12 +331,12 @@ def script(project, who, command, wait, limit):
     waited, locked, skipped, built = 0, False, 0, 0
     try:
         while not try_lock(project.lock, f"dwmt-{who}"):
-            waiter.wait(t("lock_held", holder=owner_of(project.lock)), quiet=5)
+            waiter.wait(t("lock_held", holder=owner_of(project.lock)), "lock", quiet=5)
         locked = waiter.leading = True
         waited = time.time() - arrived
         with slot(f"dwmt-{who}", max(stack.min_free_mb for stack in project.stacks), waiter):
             screen.stage(t("stage_editor"), who, 1)
-            began = time.time()
+            began, held = time.time(), waiter.total()
             try:
                 for stack in project.stacks:
                     stack.build(waiter)
@@ -339,7 +347,7 @@ def script(project, who, command, wait, limit):
                 code = 2
                 screen.say("\n".join([t("build_failed", count=len(error.errors)), *error.errors]))
                 return code
-            build = time.time() - began
+            build = time.time() - began - (waiter.total() - held)
             began = time.time()
             screen.stage(t("stage_script"), who, 1)
             screen.clear()
@@ -357,7 +365,8 @@ def script(project, who, command, wait, limit):
         if locked:
             project.status.unlink(missing_ok=True)
             unlock(project.lock)
-        journal(project, who=who, kind="script", code=code, batch=uuid.uuid4().hex[:8], merged=1, wait=waited,
-                build=build, run=spent, tests=spent, builds=built, skipped_builds=skipped)
+        blocked.append(project, waiter.flush())
+        journal(project, who=who, kind="script", code=code, batch=uuid.uuid4().hex[:8], merged=1,
+                waits=blocked.attribute(project, arrived, arrived + waited, time.time()), build=build, run=spent, tests=spent, builds=built, skipped_builds=skipped)
 
     return code

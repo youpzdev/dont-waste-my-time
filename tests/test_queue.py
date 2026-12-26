@@ -4,13 +4,15 @@ import signal
 import sys
 import time
 
+from dwmt.files import remove
+
 
 def test_five_requests_merge_into_one_run(box):
     lock = box.lock()
     filters = ["ATests", "BTests", "CTests", "ATests", "BTests.One"]
     started = [box.start("draft", f"worker{number}", name) for number, name in enumerate(filters)]
     box.until(lambda: len(box.queued()) == 5, "5 requests queued")
-    lock.unlink()
+    remove(lock)
     for process, name in zip(started, filters):
         code, out = box.finish(process)
         assert code == 0, out
@@ -28,7 +30,7 @@ def test_leader_death_hands_the_queue_over(box):
     box.set(hold=True)
     started = [box.start("draft", f"worker{number}", name) for number, name in enumerate(["ATests", "BTests", "CTests"])]
     box.until(lambda: len(box.queued()) == 3, "3 requests")
-    lock.unlink()
+    remove(lock)
     box.until(lambda: box.log("run"), "run started")
     holder = int(lock.read_text(encoding="utf-8").split()[0])
     os.kill(holder, signal.SIGTERM if os.name == "nt" else signal.SIGKILL)
@@ -49,7 +51,7 @@ def test_dead_requester_is_dropped(box):
     dead.wait()
     live = box.start("draft", "live", "BTests")
     box.until(lambda: len(box.queued()) == 2, "second request")
-    lock.unlink()
+    remove(lock)
     code, out = box.finish(live)
     assert code == 0, out
     assert "request from dead dropped" in out
@@ -123,7 +125,7 @@ def test_build_error_reaches_every_requester(box):
     box.set(errors=[{"file": "Assets/Scripts/A.cs", "line": 7, "message": "CS1002: ; expected"}])
     started = [box.start("draft", f"worker{number}", name) for number, name in enumerate(["ATests", "BTests", "CTests"])]
     box.until(lambda: len(box.queued()) == 3, "3 requests")
-    lock.unlink()
+    remove(lock)
     for process in started:
         code, out = box.finish(process)
         assert code == 2, out
@@ -228,3 +230,21 @@ def test_cached_answer_does_not_wait_for_the_lock(box):
     box.lock()
     code, out = box.run("draft", "worker", "ATests", "--wait", "3")
     assert code == 0 and "cached from" in out, out
+
+
+def test_waiting_is_recorded_by_cause(box):
+    box.set(playMode="playing")
+    lock = box.lock()
+    started = [box.start("draft", f"worker{number}", name) for number, name in enumerate(["ATests", "BTests"])]
+    box.until(lambda: len(box.queued()) == 2, "both queued")
+    remove(lock)
+    box.until(lambda: "not started by dwmt" in box.output(), "leader sees someone playing")
+    time.sleep(4)
+    box.set(playMode="stopped")
+    assert [box.finish(process)[0] for process in started] == [0, 0], box.output()
+    spent = [sum(end - start for start, end in entry["waits"].get("play", [])) for entry in box.journal()]
+    assert min(spent) >= 3 and len({entry["batch"] for entry in box.journal()}) == 1, (spent, box.journal())
+    assert all(entry["build"] < min(spent) for entry in box.journal()), box.journal()
+    code, out = box.run("stats")
+    line = next(line for line in out.splitlines() if "someone is playing" in line)
+    assert "0.0 min on the clock" not in line and "#" in line, out

@@ -218,9 +218,9 @@ class Unity(Stack):
                     self.command("test", "cancel")
                     self.command("editor.playmode", "stop")
                     self.marker.unlink(missing_ok=True)
-                waiter.wait(t("play_ours"))
+                waiter.wait(t("play_ours"), "editor")
             else:
-                waiter.wait(t("play_foreign"), quiet=5)
+                waiter.wait(t("play_foreign"), "play")
 
     def build(self, waiter):
         built = self.state / f"built-{hashlib.sha256(str(self.path).encode()).hexdigest()[:8]}.json"
@@ -356,7 +356,7 @@ class Unity(Stack):
             if answer == "playing":
                 self.guard(waiter)
             elif answer == "compiling":
-                waiter.wait(t("editor_compiling"))
+                waiter.wait(t("editor_compiling"), "editor")
             elif answer == "unsaved":
                 raise Infra(t("unsaved_scenes"))
             else:

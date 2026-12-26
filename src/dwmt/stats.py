@@ -1,6 +1,7 @@
 import json
 import time
 
+from dwmt.blocked import CAUSES, seconds
 from dwmt.messages import t
 
 WIDTH = 30
@@ -14,8 +15,7 @@ def journal(project, **entry):
 
 def summary(entries):
     batches = list({entry["batch"]: entry for entry in entries}.values())
-    spent = {"stats_wait": sum(entry.get("wait", 0) for entry in entries),
-             "stats_editor": sum(entry.get("build", 0) for entry in batches),
+    spent = {"stats_editor": sum(entry.get("build", 0) for entry in batches),
              "stats_tests": sum(entry.get("tests", 0) for entry in batches),
              "stats_overhead": sum(max(0, entry.get("run", 0) - entry.get("tests", 0)) for entry in batches)}
     rebuilds = sum(entry.get("builds", 0) for entry in batches)
@@ -47,6 +47,16 @@ def report(project, hours):
     spent, saved, counts = summary(entries)
     print(t("stats_head", hours=f"{hours:g}", requests=counts["requests"], runs=counts["runs"],
             merged=counts["merged"]))
+    waited = {cause: [span for entry in entries for span in entry.get("waits", {}).get(cause, [])] for cause in CAUSES}
+    workers = {cause: sum(end - start for start, end in spans) for cause, spans in waited.items()}
+    print()
+    print(t("stats_waited", clock=f"{seconds([span for spans in waited.values() for span in spans]) / 60:.1f}",
+            total=f"{sum(workers.values()) / 60:.1f}"))
+    names = {cause: t(f"cause_{cause}") for cause in CAUSES}
+    width = max(len(name) for name in names.values())
+    for cause in CAUSES:
+        print(f"  {names[cause]:<{width}}  {bar(workers[cause], max(workers.values()))}  "
+              + t("stats_clock", clock=f"{seconds(waited[cause]) / 60:.1f}", total=f"{workers[cause] / 60:.1f}"))
     print()
     print(t("stats_spent"))
     names = {key: t(key) for key in spent}
@@ -56,6 +66,7 @@ def report(project, hours):
         print(f"  {names[key]:<{width}}  {bar(value, top)}  {value / 60:6.1f} {t('minutes')}")
     print()
     print(t("stats_saved", minutes=f"{sum(saved.values()) / 60:.1f}"))
+    print(f"  {t('stats_no_play')}")
     for key, amount, count in (("stats_cache", saved["cache"], counts["cached"]),
                                ("stats_shared", saved["shared"], counts["shared"]),
                                ("stats_builds", saved["builds"], counts["builds"])):

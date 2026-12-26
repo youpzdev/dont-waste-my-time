@@ -91,6 +91,7 @@ class Project:
         self.cache = self.state / "cache.json"
         self.journal = self.state / "journal.jsonl"
         self.status = self.state / "status.json"
+        self.blocked = self.state / "blocked.jsonl"
         self.lock = self.lock_path(config)
         for stack in self.stacks:
             if isinstance(stack, Unity):
