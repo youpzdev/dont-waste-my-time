@@ -49,7 +49,18 @@ if args[0] == "status":
     answer({})
 if args[0] == "recompile":
     note("recompile")
+    sources = sorted((project / "Assets").rglob("*.cs"))
+    if editor.get("metas"):
+        for source in sources:
+            meta = source.with_name(source.name + ".meta")
+            if not meta.exists():
+                meta.write_text("guid\n", encoding="utf-8")
+    code = "".join(source.read_text(encoding="utf-8") for source in sources)
     time.sleep(delays.get("recompile", 0))
+    library = project / "Library" / "ScriptAssemblies" / "Game.dll"
+    if editor.get("library", True) and not (library.exists() and library.read_text(encoding="utf-8") == code):
+        library.parent.mkdir(parents=True, exist_ok=True)
+        library.write_text(code, encoding="utf-8")
     answer({"status": "up_to_date", "errors": editor["errors"]})
 if args[:2] != ["command", "eval"]:
     note(" ".join(args))

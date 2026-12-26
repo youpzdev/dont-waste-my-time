@@ -20,6 +20,7 @@ def test_play_mode_after_a_killed_run_is_never_stopped(box):
 
 
 def bloated(box):
+    put(box.root, "dwmt.json", json.dumps({"stack": "unity", "path": "unity", "restart": 12}))
     (box.path / "unity.log").write_text("Domain Reload Profiling: 44000ms\n", encoding="utf-8")
 
 
@@ -53,5 +54,5 @@ def test_edit_during_recompile_is_not_cached_as_tested(box):
     box.until(lambda: box.log("recompile"), "recompile")
     (box.root / "unity" / "Assets" / "Scripts" / "A.cs").write_text("class ThingA { int changed; }\n", encoding="utf-8")
     code, out = box.finish(process)
-    assert code == 0 and "running once more" in out and "Assets/Scripts/A.cs" in out, out
-    assert (len(box.runs()), len(box.log("recompile"))) == (2, 2), box.log()
+    assert code == 0 and "rebuilding before the tests" in out and "Assets/Scripts/A.cs" in out, out
+    assert (len(box.runs()), len(box.log("recompile"))) == (1, 2), box.log()

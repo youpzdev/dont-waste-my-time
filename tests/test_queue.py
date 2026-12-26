@@ -60,6 +60,7 @@ def test_dead_requester_is_dropped(box):
 
 
 def test_bloated_editor_is_restarted_only_when_nothing_is_unsaved(box):
+    (box.root / "dwmt.json").write_text(json.dumps({"stack": "unity", "path": "unity", "restart": 12}), encoding="utf-8")
     log = box.path / "unity.log"
     log.write_text("Domain Reload Profiling: 1800ms\n", encoding="utf-8")
     box.run("draft", "worker", "ATests")

@@ -11,13 +11,16 @@ import uuid
 from pathlib import Path
 
 from dwmt.errors import BuildFailed, Infra
-from dwmt.files import inputs, load_state, manifest, read_json, remove, stamp, walk, write_atomic
+from dwmt.files import changed, inputs, load_state, manifest, read_json, remove, stamp, walk, write_atomic
 from dwmt.messages import t
 from dwmt.output import screen
 from dwmt.stacks.base import Stack, case
 
 SLOW_RELOAD = 12
 LOST_EVERY = 15
+CODE = (".cs", ".asmdef", ".asmref")
+CODE_META = tuple(f"{suffix}.meta" for suffix in CODE)
+READS_SOURCES = '.cs"'
 MODES = ("EditMode", "PlayMode")
 ATTRIBUTE = (r"\[(?:[^\[\]\n]*?,\s*)?(?:[\w.]+\.)?(?:UnityTest|TestCaseSource|TestCase|Theory|Test)"
              r"(?:Attribute)?\s*[\](,]")
@@ -84,6 +87,7 @@ return "started";"""
 class Unity(Stack):
     name = "unity"
     tool = "unity"
+    compiled = True
 
     def __init__(self, path, options):
         super().__init__(path, options)
@@ -91,6 +95,10 @@ class Unity(Stack):
         self.tests = path / options.get("tests", "Assets/Tests")
         self.state = None
         self.marker = None
+        self.known = {}
+        self.built = None
+        self.late = ""
+        self.fresh = None
 
     def mode(self, path):
         if any(part in ("EditMode", "Editor") for part in path.relative_to(self.path).parts):
@@ -132,7 +140,7 @@ class Unity(Stack):
         folders = [self.assets, self.path / "ProjectSettings", self.path / "Packages", *self.local_packages()]
         folders += [self.path / folder for folder in self.options.get("content", [])]
         files = {path for folder in folders for path in inputs(folder, self.exclude)}
-        found = dict(manifest(self.path, files), **self.watched())
+        found = dict(manifest(self.path, files, self.known), **self.watched())
 
         return {suite: found for suite in suites}
 
@@ -201,16 +209,50 @@ class Unity(Stack):
                 waiter.wait(t("play_foreign"), "play")
 
     def build(self, waiter):
-        built = self.state / f"built-{hashlib.sha256(str(self.path).encode()).hexdigest()[:8]}.json"
+        mark = hashlib.sha256(str(self.path).encode()).hexdigest()[:8]
+        self.built = self.state / f"built-{mark}.json"
+        self.fresh = self.state / f"fresh-{mark}.json"
         stamp = self.stamp()
-        last = load_state(built)
+        last = load_state(self.built)
         self.skipped_build = bool(last) and last["stamp"] == stamp
         if self.skipped_build:
             screen.say(t("rebuild_skipped"))
         else:
             self.recompile(waiter)
-            write_atomic(built, {"stamp": stamp})
+            write_atomic(self.built, {"stamp": stamp})
         self.refresh(waiter)
+        self.late = self.stamp()
+
+    def confirm(self):
+        if self.built and self.late:
+            write_atomic(self.built, {"stamp": self.late})
+            self.late = ""
+
+    def disturbed(self, before, after):
+        names = changed(before, after)
+
+        return [name for name in names if not (name.endswith(".meta") and name not in before
+                                               and name.removesuffix(".meta") not in names)]
+
+    def seal(self):
+        library = self.path / "Library" / "ScriptAssemblies"
+        files = sorted(library.glob("*.dll"))
+        if not files:
+            return None
+        suites = self.test_files()
+        readers = {path for path in self.tests.rglob("*.cs") if READS_SOURCES in path.read_text(encoding="utf-8-sig")}
+        shared = readers - set(suites.values())
+
+        return {"code": stamp(library, files), "readers": set(suites) if shared
+                else {suite for suite, path in suites.items() if path in readers}}
+
+    def doubt(self, suite, names, before, after, seal):
+        now = self.seal() if names else None
+        if not seal or not now or now["code"] != seal["code"] or suite in seal["readers"] | now["readers"]:
+            return names
+
+        return [name for name in names if not name.startswith(("Assets/", "Packages/"))
+                or not (name.endswith(CODE) or name.endswith(CODE_META) and (name in before) != (name in after))]
 
     def recompile(self, waiter):
         last = ""
@@ -263,8 +305,12 @@ class Unity(Stack):
         return int(found[-1]) / 1000 if found else None
 
     def refresh(self, waiter):
-        seconds = self.reload_seconds()
-        if seconds is None or seconds < SLOW_RELOAD:
+        limit = self.options.get("restart")
+        seconds = self.reload_seconds() if limit else None
+        if seconds is None:
+            return
+        fresh = load_state(self.fresh)
+        if seconds < max(limit, 2 * fresh["seconds"] if fresh else 0):
             return
         try:
             self.guard(waiter)
@@ -285,6 +331,7 @@ class Unity(Stack):
         answer = self.unity("status", "--until-ready", timeout=420)
         if not answer["success"]:
             raise Infra(t("bloated_no_return", errors=json.dumps(answer["errors"], ensure_ascii=False)[:600]))
+        write_atomic(self.fresh, {"seconds": self.reload_seconds()})
 
     def describe(self, error):
         if not isinstance(error, dict) or "file" not in error:

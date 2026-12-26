@@ -15,6 +15,7 @@ from dwmt.stats import journal
 
 AGAIN_LIMIT = 2
 DRAFT_LIMIT = 3
+SETTLE = 3
 
 
 def summarize(outcome):
@@ -68,7 +69,11 @@ class Batch:
     def __init__(self, project, requests, waiter, leader, nested=False):
         self.project = project
         self.nested = nested
-        self.moved = []
+        self.moved = {}
+        self.later = {}
+        self.seals = {}
+        self.disturbed = []
+        self.repeated = False
         self.empty = []
         self.leader = leader
         self.requests = requests
@@ -84,7 +89,6 @@ class Batch:
         self.done = {}
         self.cached = {}
         self.refused = {}
-        self.notes = []
         self.tree = ""
 
     def stage(self, text):
@@ -94,8 +98,12 @@ class Batch:
 
     def split(self, jobs, cache, hashes):
         todo = set()
+        self.refused = {pair: text for pair, text in self.refused.items() if pair[1] not in jobs}
+        self.cached = {job: known for job, known in self.cached.items() if job not in jobs}
         for request in self.requests:
             for job in request["jobs"]:
+                if job not in jobs:
+                    continue
                 key = self.project.key(*job)
                 known = cache.get(key)
                 moved = request["kind"] == "final" and known and known["tree"] != self.tree
@@ -107,7 +115,7 @@ class Batch:
                     else:
                         self.refused[(request["id"], job)] = t("again_spent", suite=job[1], used=known["again"],
                                                                limit=AGAIN_LIMIT)
-        self.cached = {job: cache[self.project.key(*job)] for job in jobs if job not in todo}
+        self.cached.update({job: cache[self.project.key(*job)] for job in jobs if job not in todo})
 
         return todo
 
@@ -131,37 +139,85 @@ class Batch:
 
     def execute(self):
         cache = load_state(self.project.cache) or {}
-        for attempt in range(2):
-            self.done, self.refused, self.cached = {}, {}, {}
-            jobs = self.plan(cache)
-            before = self.project.manifests(jobs)
+        settled = set()
+        for last in (False, True):
+            planned = self.plan(cache)
+            strict = {job for request in self.requests if request["kind"] != "draft" for job in request["jobs"]}
+            jobs = [job for job in planned if job not in settled or job in strict]
+            before, unsettled = self.settle(jobs, cache)
             hashes = {job: fingerprint(found) for job, found in before.items()}
-            if not self.split(jobs, cache, hashes):
+            todo = self.split(jobs, cache, hashes)
+            if not todo:
                 return
-            todo = self.perform(jobs, cache, hashes)
+            self.perform(jobs, todo, cache)
             self.project.forget()
-            after = self.project.manifests(jobs)
-            moved = sorted({name for job in jobs for name in changed(before[job], after[job])})
-            if not moved:
-                break
-            if not attempt:
-                screen.say(t("inputs_retry", files=", ".join(moved[:5])))
-        self.remember(cache, before, hashes, todo, moved)
+            doubts = self.judge(jobs, strict, before, self.project.manifests(jobs), unsettled)
+            self.remember(cache, before, hashes, todo, doubts)
+            settled.update(job for job in jobs if job not in doubts)
+            if not doubts:
+                return
+            names = sorted({name for found in doubts.values() for name in found})
+            self.disturbed = names[:5]
+            if last:
+                self.moved = doubts
+            else:
+                self.repeated = True
+                screen.say(t("inputs_retry", files=", ".join(names[:5])))
 
-    def perform(self, jobs, cache, hashes):
-        owner = f"dwmt-{self.leader}"
-        with self.slot(owner, 0):
+    def settle(self, jobs, cache):
+        for left in reversed(range(SETTLE)):
+            before = self.project.manifests(jobs)
+            todo = self.split(jobs, cache, {job: fingerprint(found) for job, found in before.items()})
+            if not todo:
+                return before, {}
+            self.build({job[0] for job in todo})
+            self.seals = {index: stack.seal() for index, stack in enumerate(self.project.stacks)}
+            compiled = [job for job in jobs if self.project.stacks[job[0]].compiled]
+            tree = self.project.tree() if self.tree else ""
+            after = self.project.manifests(compiled)
+            moved = {job: names for job in compiled
+                     if (names := self.project.stacks[job[0]].disturbed(before[job], after[job]))}
+            if not moved:
+                self.tree = tree
+                for stack in self.project.stacks:
+                    stack.confirm()
+                return {**before, **after}, {}
+            if left:
+                names = sorted({name for found in moved.values() for name in found})
+                screen.say(t("inputs_rebuild", files=", ".join(names[:5])))
+
+        return before, moved
+
+    def judge(self, jobs, strict, before, after, unsettled):
+        doubts = {}
+        for job in jobs:
+            names = changed(before[job], after[job])
+            stack = self.project.stacks[job[0]]
+            if job in unsettled or job in strict:
+                doubt = names or unsettled.get(job)
+            else:
+                doubt = stack.doubt(job[1], names, before[job], after[job], self.seals[job[0]])
+            if doubt:
+                doubts[job] = doubt
+            elif names:
+                self.later[job] = names
+
+        return doubts
+
+    def build(self, indexes):
+        with self.slot(f"dwmt-{self.leader}", 0):
             self.stage(t(self.project.preparing()))
             began, held = time.time(), self.waiter.total()
-            for index in sorted({job[0] for job in self.split(jobs, cache, hashes)}):
+            for index in sorted(indexes):
                 stack = self.project.stacks[index]
                 stack.build(self.waiter)
                 if isinstance(stack, Unity):
                     self.builds_skipped += stack.skipped_build
                     self.builds += not stack.skipped_build
             self.build_seconds += time.time() - began - (self.waiter.total() - held)
-        self.refused = {}
-        todo = self.split(jobs, cache, hashes)
+
+    def perform(self, jobs, todo, cache):
+        owner = f"dwmt-{self.leader}"
         for index, stack in enumerate(self.project.stacks):
             wanted = {(job[1], job[2]): job for job in jobs if job in todo and job[0] == index}
             covered = {key for key in wanted if key[1] and (key[0], "") in wanted}
@@ -183,12 +239,7 @@ class Batch:
                         self.test_seconds += result["seconds"]
                 self.done[wanted[key]] = result
 
-        return todo
-
-    def remember(self, cache, before, hashes, todo, moved):
-        if moved:
-            self.moved = moved
-            self.notes.append(t("inputs_moved", files=", ".join(moved[:5])))
+    def remember(self, cache, before, hashes, todo, doubts):
         manifests = cache.get("#files", {})
         for job in todo:
             key = self.project.key(*job)
@@ -196,7 +247,7 @@ class Batch:
             known = cache.get(key)
             same = bool(known) and known["inputs"] == hashes[job]
             used = known["again"] + bool(known["failed"]) if same else 0
-            if moved:
+            if job in doubts:
                 cache.pop(key, None)
                 continue
             if "infra" in result or not result["total"]:
@@ -252,18 +303,23 @@ class Batch:
             lines.append(t("not_selected", count=len(request["skipped"]), suites=", ".join(request["skipped"])))
         if not request["jobs"] and request.get("skipped"):
             lines.append(t("nothing_to_do"))
-        if self.moved:
+        for found, key in ((self.moved, "inputs_moved"), (self.later, "inputs_later")):
+            names = sorted({name for job in request["jobs"] for name in found.get(job, ())})
+            if names:
+                lines.append(t(key, files=", ".join(names[:5]) + (f" (+{len(names) - 5})" if len(names) > 5 else "")))
+        if any(job in self.moved for job in request["jobs"]):
             code = code or 3
         figures = {"cached": hits, "saved_cache": saved, "shared": shared, "saved_shared": saved_shared}
 
-        return code, lines + self.notes, figures
+        return code, lines, figures
 
     def finish(self, request, code, lines, figures):
         report = {"code": code, "lines": lines}
         journal(self.project, who=request["who"], kind=request["kind"], code=code, batch=self.id,
                 merged=len(self.requests), waits=blocked.attribute(self.project, request["time"], self.started, time.time()), build=self.build_seconds,
                 run=self.run_seconds, tests=self.test_seconds, builds=self.builds, skipped_builds=self.builds_skipped,
-                grouped=self.grouped, jobs=len(request["jobs"]), again=request["again"], **figures)
+                grouped=self.grouped, jobs=len(request["jobs"]), again=request["again"],
+                repeated=self.repeated, kept=bool(self.later) and not self.repeated, disturbed=self.disturbed, **figures)
         write_atomic(self.project.results / f"{request['id']}.json", report)
         remove(self.project.queue / f"{request['id']}.json")
 

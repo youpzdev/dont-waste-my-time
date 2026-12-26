@@ -11,6 +11,7 @@ from dwmt.messages import t
 from dwmt.output import screen
 
 RETRIES = 100
+SETTLED_NS = 2_000_000_000
 JUNK = {".git", ".venv", "venv", "env", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
         ".dart_tool", "build", "dist", "output", "release", "shots", "Library", "Temp", "Logs", "obj", ".idea", ".vs"}
 CACHES = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
@@ -120,14 +121,25 @@ def inputs(root, exclude=(), skip=frozenset()):
             yield Path(full)
 
 
-def manifest(base, paths):
+def digest(path, known):
+    info = path.stat()
+    mark = (info.st_size, info.st_mtime_ns)
+    if known is not None and path in known and known[path][0] == mark:
+        return known[path][1]
+    result = hashlib.sha256(path.read_bytes()).hexdigest()
+    if known is not None and time.time_ns() - info.st_mtime_ns > SETTLED_NS:
+        known[path] = (mark, result)
+
+    return result
+
+
+def manifest(base, paths, known=None):
     found = {}
     for path in paths:
         try:
-            data = path.read_bytes()
+            found[os.path.relpath(path, base).replace(os.sep, "/")] = digest(path, known)
         except FileNotFoundError:
             continue
-        found[os.path.relpath(path, base).replace(os.sep, "/")] = hashlib.sha256(data).hexdigest()
 
     return found
 

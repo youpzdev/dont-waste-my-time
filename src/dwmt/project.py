@@ -14,9 +14,9 @@ from dwmt.stacks.unity import Unity
 
 STACKS = {"unity": Unity, "flutter": Flutter, "pytest": Pytest, "command": Command}
 CONFIGS = ("dwmt.json", "tools/check.json")
-FIELDS = {"stack", "path", "limit", "min_free_mb", "concurrency", "content", "tests", "env", "lock"}
+FIELDS = {"stack", "path", "limit", "min_free_mb", "concurrency", "content", "tests", "env", "lock", "restart"}
 COMMAND_FIELDS = {"name", "run", "ignore"}
-NUMBERS = ("limit", "min_free_mb", "concurrency")
+NUMBERS = ("limit", "min_free_mb", "concurrency", "restart")
 TEXTS = ("stack", "path", "tests", "lock", "name")
 LISTS = ("content", "env", "run", "ignore")
 

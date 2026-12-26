@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from dwmt.files import stamp, walk
+from dwmt.files import changed, stamp, walk
 
 
 def case(name, status, message="", seconds=0.0):
@@ -14,6 +14,7 @@ class Stack:
     limit = 900
     min_free_mb = 0
     skipped_build = False
+    compiled = False
 
     def __init__(self, path, options):
         self.path = path
@@ -55,6 +56,18 @@ class Stack:
 
     def build(self, waiter):
         pass
+
+    def seal(self):
+        return None
+
+    def confirm(self):
+        pass
+
+    def disturbed(self, before, after):
+        return changed(before, after)
+
+    def doubt(self, suite, names, before, after, seal):
+        return names
 
     def stamp(self):
         return stamp(self.path, (path for path in walk(self.path)

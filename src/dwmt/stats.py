@@ -22,11 +22,14 @@ def summary(entries):
     rebuild_time = sum(entry.get("build", 0) for entry in batches if entry.get("builds", 0))
     saved = {"cache": sum(entry.get("saved_cache", 0) for entry in entries),
              "shared": sum(entry.get("saved_shared", 0) for entry in entries),
+             "kept": sum(entry.get("run", 0) for entry in batches if entry.get("kept")),
              "builds": skipped * rebuild_time / rebuilds if rebuilds else 0}
     counts = {"requests": len(entries), "merged": len(entries) - len(batches),
               "runs": sum(bool(entry.get("run") or entry.get("build")) for entry in batches), "jobs": sum(entry.get("jobs", 0) for entry in entries),
               "cached": sum(entry.get("cached", 0) for entry in entries),
               "shared": sum(entry.get("shared", 0) for entry in entries), "builds": skipped,
+              "kept": sum(bool(entry.get("kept")) for entry in batches),
+              "repeated": sum(bool(entry.get("repeated")) for entry in batches),
               "entries": sum(entry.get("grouped", 0) for entry in batches)}
 
     return spent, saved, counts
@@ -66,9 +69,11 @@ def report(project, hours):
     print(f"  {t('stats_no_play')}")
     for key, amount, count in (("stats_cache", saved["cache"], counts["cached"]),
                                ("stats_shared", saved["shared"], counts["shared"]),
+                               ("stats_kept", saved["kept"], counts["kept"]),
                                ("stats_builds", saved["builds"], counts["builds"])):
         print(f"  {amount / 60:6.1f} {t('minutes')}  {t(key, count=count)}")
     print(f"          {t('stats_entries', count=counts['entries'])}")
+    print(f"          {t('stats_repeated', count=counts['repeated'])}")
     print()
     by_code = {code: sum(entry["code"] == code for entry in entries) for code in range(4)}
     print(t("stats_requested", jobs=counts["jobs"], cached=counts["cached"]))
