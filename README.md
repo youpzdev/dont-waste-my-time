@@ -75,6 +75,7 @@ Three agents from the same session. `interact` came first, waited for other agen
 | sources did not change | skips the Unity rebuild |
 | C# is edited while Unity tests run | keeps the result if the compiled assemblies did not change, and names the files edited since |
 | any other file changed during the run | runs the affected suites once more, then exits with `3` and names the file instead of calling it green |
+| the editor gives a garbled answer after a reload | asks again for up to 60 s before giving up with `3` |
 | a file changed during the rebuild | rebuilds again before starting the tests |
 | a domain reload got slow | says so in `dwmt doctor`; restarts the editor only if you set `restart` |
 | a Unity run got lost | says so 45 s after Play Mode ended instead of waiting for the full limit |

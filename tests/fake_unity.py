@@ -31,6 +31,22 @@ def answer(data):
     sys.exit(0)
 
 
+def glitch(kind):
+    log = box / "editor.log"
+    seen = log.read_text(encoding="utf-8").splitlines().count(f"glitch {kind}") if log.exists() else 0
+    if seen >= state().get("glitch", {}).get(kind, 0):
+        return False
+    note(f"glitch {kind}")
+
+    return True
+
+
+def fail():
+    text = state().get("glitch_text", "Failed to execute command: Invalid response format from Pipeline server")
+    print(json.dumps({"success": False, "data": None, "errors": [{"code": "COMMAND_FAILED", "message": text}]}, ensure_ascii=False))
+    sys.exit(1)
+
+
 time.sleep(state().get("delays", {}).get("cli", 0))
 editor = state()
 delays = editor.get("delays", {})
@@ -41,6 +57,8 @@ if args[0] in ("close", "open"):
 project = Path(args[args.index("--project-path") + 1])
 args = args[:args.index("--project-path")]
 if args == ["command", "editor.status"]:
+    if glitch("status"):
+        fail()
     note("play_mode")
     answer({"result": {"playMode": editor["playMode"]}})
 if args[0] == "status":
@@ -73,6 +91,8 @@ if "PipelineTestRunner" not in code:
     answer({"result": editor.get("unsaved", 0)})
 if editor["playMode"] != "stopped":
     answer({"result": "playing"})
+if glitch("start"):
+    fail()
 run = re.search(r'\\"id\\":\\"([0-9a-f]+)', code)[1]
 mode = re.search(r"TestMode\.(\w+), root", code)[1]
 pattern = re.search(r'IsMatch\(test\.FullName, @"(.*?)"\)', code)[1]
@@ -96,4 +116,6 @@ temp = project / "Temp" / f"status.{os.getpid()}.tmp"
 temp.write_text(json.dumps({"id": run, "status": "completed", "duration": 0.5 * len(results), "results": results}),
                 encoding="utf-8")
 os.replace(temp, project / "Temp" / "pipeline_test_status.json")
+if glitch("reply"):
+    fail()
 answer({"result": "started"})

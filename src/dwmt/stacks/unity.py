@@ -28,7 +28,10 @@ EXTENSION = re.compile(r"\bstatic\b[^;{}()]*?\b(\w+)\s*(?:<[^<>]*>)?\(\s*this\s"
 MODES = ("EditMode", "PlayMode")
 ATTRIBUTE = (r"\[(?:[^\[\]\n]*?,\s*)?(?:[\w.]+\.)?(?:UnityTest|TestCaseSource|TestCase|Theory|Test)"
              r"(?:Attribute)?\s*[\](,]")
-TRANSIENT = ("timed out", "unreachable", "refused", "reload", "not connected")
+TRANSIENT = ("timed out", "unreachable", "refused", "reload", "not connected", "invalid response format")
+MISSING = ("pipeline instance", "экземпляр pipeline")
+PATIENCE = 60
+PAUSE = 2
 UNSAVED = ("if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return \"playing\"; "
            "var n = 0; for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) "
            "if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty) n++; "
@@ -198,15 +201,39 @@ class Unity(Stack):
             raise Infra(t("unity_answer", args=shown, code=result.returncode,
                           answer=result.stdout[-400:] + result.stderr[-400:]))
 
-    def command(self, *args, tries=4):
-        for attempt in range(tries):
+    def passing(self, text):
+        if any(word in text.lower() for word in MISSING):
+            return (self.path / "Temp" / "UnityLockfile").exists()
+
+        return any(word in text.lower() for word in TRANSIENT)
+
+    def command(self, *args, run=None):
+        end = time.time() + PATIENCE
+        said = False
+        while True:
             answer = self.unity("command", *args)
             if answer["success"]:
                 return answer["data"]["result"]
             text = json.dumps(answer["errors"], ensure_ascii=False)
-            if attempt + 1 == tries or not any(word in text.lower() for word in TRANSIENT):
+            if time.time() > end or not self.passing(text):
                 raise Infra(t("unity_call", args="command " + " ".join(args)[:120], error=text[:800]))
-            time.sleep(4)
+            if not said:
+                screen.say(t("editor_hiccup", seconds=PATIENCE, error=text[:300]))
+                said = True
+            time.sleep(PAUSE)
+            if run and self.begun(run):
+                return "started"
+
+    def begun(self, run):
+        for name in ("pipeline_test_request.json", "pipeline_test_status.json"):
+            try:
+                found = read_json(self.path / "Temp" / name)
+            except json.JSONDecodeError:
+                continue
+            if found and found.get("id") == run:
+                return True
+
+        return False
 
     def play_mode(self):
         status = self.command("editor.status")
@@ -448,7 +475,7 @@ class Unity(Stack):
         run = uuid.uuid4().hex
         code = " ".join(START.split("\n")).replace("__RUN__", run).replace("__MODE__", mode).replace("__PATTERN__", pattern.replace(chr(34), chr(34) * 2))
         while True:
-            answer = self.command("eval", code, tries=1)
+            answer = self.command("eval", code, run=run)
             if answer == "started":
                 write_atomic(self.marker, {"run": run})
                 return run

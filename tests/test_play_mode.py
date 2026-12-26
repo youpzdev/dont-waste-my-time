@@ -56,3 +56,40 @@ def test_edit_during_recompile_is_not_cached_as_tested(box):
     code, out = box.finish(process)
     assert code == 0 and "rebuilding before the tests" in out and "Assets/Scripts/A.cs" in out, out
     assert (len(box.runs()), len(box.log("recompile"))) == (1, 2), box.log()
+
+
+def test_editor_that_answers_garbage_for_a_while_does_not_lose_the_run(box):
+    box.set(glitch={"status": 6})
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs(), len(box.log("glitch"))) == (0, ["ATests"], 6), out
+
+
+def test_missing_pipeline_is_waited_for_while_the_editor_is_open(box):
+    put(box.root / "unity", "Temp/UnityLockfile", "")
+    box.set(glitch={"status": 6}, glitch_text="Не найден экземпляр Pipeline")
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs()) == (0, ["ATests"]), out
+
+
+def test_missing_pipeline_is_reported_at_once_when_the_editor_is_closed(box):
+    box.set(glitch={"status": 1}, glitch_text="Не найден экземпляр Pipeline")
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs()) == (3, []) and "Не найден экземпляр Pipeline" in out, out
+
+
+def test_other_editor_errors_are_not_repeated(box):
+    box.set(glitch={"status": 1}, glitch_text="Unknown command")
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs()) == (3, []) and "Unknown command" in out, out
+
+
+def test_garbage_instead_of_a_start_is_repeated(box):
+    box.set(glitch={"start": 2})
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs()) == (0, ["ATests"]), out
+
+
+def test_run_that_started_behind_a_garbage_reply_is_not_started_twice(box):
+    box.set(glitch={"reply": 1})
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs()) == (0, ["ATests"]), out

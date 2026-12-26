@@ -125,6 +125,8 @@ TABLE = {
                      "не запускались, в их импортах ничего не менялось с прошлого зелёного прогона ({count}): {suites}"),
     "inputs_moved": ("files changed during the run again ({files}), result not remembered and not trusted",
                      "файлы снова изменились во время прогона ({files}), результат не запомнен и ему нельзя верить"),
+    "editor_hiccup": ("the editor gave no proper answer, asking again for up to {seconds} s: {error}",
+                      "редактор ответил невпопад, переспрашиваю до {seconds} с: {error}"),
     "inputs_later": ("tested the code as it was at the rebuild; edited since, not in this result: {files}",
                      "проверен код на момент пересборки; изменено позже и в этот результат не вошло: {files}"),
     "inputs_rebuild": ("files changed during the rebuild ({files}), rebuilding before the tests",
