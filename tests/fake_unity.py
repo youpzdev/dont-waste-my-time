@@ -65,6 +65,12 @@ names = [f"{path.stem}.{test}" for path in sorted(tests.glob("*.cs")) for test i
 chosen = [name for name in names if re.search(pattern, name)]
 label = ",".join(sorted({name.split(".")[0] for name in chosen})) if pattern else "*"
 note(f"run {project.parent.name} {mode} {label}")
+if editor.get("hold"):
+    give_up = time.time() + 120
+    while not (box / "release").exists():
+        if time.time() > give_up:
+            sys.exit("held run was never released")
+        time.sleep(0.05)
 time.sleep(delays.get("enter", 0) + editor["delay"] + delays.get("test", 0) * len({name.split('.')[0] for name in chosen}))
 note(f"end {project.parent.name}")
 results = [{"fullName": name, "status": "Failed" if name in editor["fail"] else "Passed",

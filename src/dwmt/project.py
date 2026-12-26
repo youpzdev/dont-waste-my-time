@@ -119,6 +119,9 @@ class Project:
     def every(self):
         return [(index, suite, "") for index, stack in enumerate(self.stacks) for suite in stack.suites()]
 
+    def tree(self):
+        return "".join(stack.stamp() for stack in self.stacks)
+
     def hashes(self, jobs):
         result = {}
         for index, stack in enumerate(self.stacks):

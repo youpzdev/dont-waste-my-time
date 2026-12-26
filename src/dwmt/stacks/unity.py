@@ -17,7 +17,7 @@ from dwmt.output import screen
 from dwmt.stacks.base import Stack, case
 
 SLOW_RELOAD = 12
-LOST_EVERY = 10
+LOST_EVERY = 15
 MODES = ("EditMode", "PlayMode")
 TRANSIENT = ("timed out", "unreachable", "refused", "reload", "not connected")
 UNSAVED = ("var n = 0; for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) "

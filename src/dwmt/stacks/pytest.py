@@ -108,7 +108,8 @@ class Pytest(Stack):
 
     def run(self, jobs, waiter):
         whole = {suite for suite, part in jobs if not part}
-        targets = sorted(whole) + [f"{suite}::{part.replace('.', '::')}" for suite, part in jobs if part and suite not in whole]
+        targets = [suite if not part else f"{suite}::{part.replace('.', '::')}" for suite, part in jobs
+                   if not part or suite not in whole]
         interpreter = self.python()
         with tempfile.TemporaryDirectory() as folder:
             report = Path(folder) / "report.xml"

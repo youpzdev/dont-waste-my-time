@@ -47,6 +47,12 @@ class Box:
         self.editor.update(values)
         self.save()
 
+    def release(self):
+        (self.path / "release").write_text("", encoding="utf-8")
+
+    def output(self):
+        return "".join(process.out.read_text(encoding="utf-8", errors="replace") for process in self.started)
+
     def environment(self):
         fake = f'"{Path(sys.executable).as_posix()}" "{(HERE / "fake_unity.py").as_posix()}" "{self.path.as_posix()}"'
 

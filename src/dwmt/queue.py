@@ -31,6 +31,30 @@ def narrow(entry, part):
     return summarize({"cases": cases, "seconds": sum(item["seconds"] for item in cases)})
 
 
+def urgency(cache, key):
+    known = cache.get(key)
+    if not known:
+        return 2, 0
+
+    return (0 if known["failed"] else 1), known["seconds"]
+
+
+def select(project, request):
+    jobs = project.every()
+    if request["kind"] == "final":
+        request["jobs"] = jobs
+        return
+    cache = read_json(project.cache) or {}
+    hashes = project.hashes(jobs)
+    request["jobs"], request["skipped"] = [], []
+    for job in jobs:
+        known = cache.get(project.key(*job))
+        if project.stacks[job[0]].name == "pytest" and known and known["inputs"] == hashes[job] and not known["failed"]:
+            request["skipped"].append(job[1])
+        else:
+            request["jobs"].append(job)
+
+
 class Batch:
     def __init__(self, project, requests, waiter):
         self.project = project
@@ -48,6 +72,9 @@ class Batch:
         self.cached = {}
         self.refused = {}
         self.notes = []
+        self.tree = ""
+        if any(request["kind"] == "final" for request in requests):
+            self.tree = project.tree()
 
     def stage(self, text):
         screen.stage(text, self.requests[0]["who"], len(self.requests))
@@ -59,7 +86,8 @@ class Batch:
             for job in request["jobs"]:
                 key = self.project.key(*job)
                 known = cache.get(key)
-                if not known or known["inputs"] != hashes[job]:
+                moved = request["kind"] == "final" and known and known["tree"] != self.tree
+                if not known or known["inputs"] != hashes[job] or moved:
                     todo.add(job)
                 elif request["again"]:
                     if known["again"] < AGAIN_LIMIT:
@@ -94,7 +122,7 @@ class Batch:
         for index, stack in enumerate(self.project.stacks):
             wanted = {(job[1], job[2]): job for job in jobs if job in todo and job[0] == index}
             covered = {key for key in wanted if key[1] and (key[0], "") in wanted}
-            run = [key for key in wanted if key not in covered]
+            run = sorted((key for key in wanted if key not in covered), key=lambda key: urgency(cache, self.project.key(index, *key)))
             if not run:
                 continue
             with slot(owner, stack.min_free_mb, self.waiter):
@@ -127,7 +155,7 @@ class Batch:
                 self.notes.append(t("inputs_moved", suite=job[1]))
                 cache.pop(key, None)
                 continue
-            cache[key] = dict(result, inputs=hashes[job], at=time.strftime("%d.%m %H:%M"), again=used)
+            cache[key] = dict(result, inputs=hashes[job], tree=self.tree, at=time.strftime("%d.%m %H:%M"), again=used)
         write_atomic(self.project.cache, cache)
 
     def answer(self, request):
@@ -163,6 +191,8 @@ class Batch:
                 lines.append(self.refused[(request["id"], job)])
         if failures:
             lines += [t("failures", count=len(failures)), *failures]
+        if request.get("skipped"):
+            lines.append(t("not_selected", count=len(request["skipped"]), suites=", ".join(request["skipped"])))
         if not request["jobs"]:
             lines.append(t("nothing_to_do"))
         figures = {"cached": hits, "saved_cache": saved, "shared": shared, "saved_shared": saved_shared}
@@ -199,16 +229,13 @@ def pending(project):
 
 def lead(project, own, waiter):
     requests = pending(project)
-    batch = Batch(project, requests, waiter)
+    batch = None
     empty = {"cached": 0, "saved_cache": 0, "shared": 0, "saved_shared": 0}
     try:
+        batch = Batch(project, requests, waiter)
         for request in requests:
-            if request["kind"] == "final":
-                jobs = project.every()
-                cache = read_json(project.cache) or {}
-                hashes = project.hashes(jobs)
-                request["jobs"] = [job for job in jobs if not (known := cache.get(project.key(*job)))
-                                   or known["inputs"] != hashes[job] or known["failed"]]
+            if request["kind"] in ("final", "affected"):
+                select(project, request)
             else:
                 request["jobs"] = [tuple(job) for job in request["jobs"]]
         screen.say(t("leading", count=len(requests), names=", ".join(request["who"] for request in requests)))
@@ -250,6 +277,14 @@ def submit(project, kind, who, filters, again, wait):
                "again": again, "pid": os.getpid(), "born": system.process_started(os.getpid()), "time": time.time()}
     mine = project.queue / f"{request['id']}.json"
     answer = project.results / mine.name
+    if kind == "draft" and not again:
+        batch = Batch(project, [request], None)
+        if not batch.split(jobs, read_json(project.cache) or {}, project.hashes(jobs)):
+            batch.finish(request, *batch.answer(request))
+            report = read_json(answer)
+            remove(answer)
+            screen.say("\n".join(report["lines"]))
+            return report["code"]
     write_atomic(mine, request)
     waiter = Waiter(project.status, wait)
     try:

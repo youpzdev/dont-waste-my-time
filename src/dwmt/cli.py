@@ -24,6 +24,7 @@ def parse(argv):
     draft.add_argument("who", help=t("help_who"))
     draft.add_argument("filters", nargs="*")
     draft.add_argument("--again", help=t("help_again"))
+    draft.add_argument("--affected", action="store_true", help=t("help_affected"))
     final = kinds.add_parser("final", parents=[common], help=t("help_final"))
     final.add_argument("who", help=t("help_who"))
     run = kinds.add_parser("script", parents=[common], help=t("help_script"))
@@ -50,7 +51,8 @@ def main(argv=None):
             return doctor.check(project)
         if options.kind == "script":
             return script(project, options.who, options.command, options.wait, options.limit)
-        return submit(project, options.kind, options.who, options.filters if options.kind == "draft" else [],
+        kind = "affected" if getattr(options, "affected", False) else options.kind
+        return submit(project, kind, options.who, options.filters if kind == "draft" else [],
                       getattr(options, "again", None), options.wait)
     except (Infra, Expired) as error:
         screen.say(f"dwmt: {error}")

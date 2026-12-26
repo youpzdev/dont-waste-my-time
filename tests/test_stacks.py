@@ -18,8 +18,12 @@ def test_pytest_reruns_only_files_that_import_the_change(box):
     code, out = box.finish(box.start("final", "lead", root=root))
     assert code == 0 and "tests/test_beta.py: total 1," in out, out
     (root / "pkg" / "alpha.py").write_text("VALUE = 1\nOTHER = 2\n", encoding="utf-8")
+    code, out = box.finish(box.start("draft", "lead", "--affected", root=root))
+    assert code == 0 and "tests/test_alpha.py: total 1," in out and "test_beta.py: total" not in out, out
+    assert "since their last green run (1): tests/test_beta.py" in out, out
     code, out = box.finish(box.start("final", "lead", root=root))
-    assert code == 0 and "tests/test_alpha.py: total 1," in out and "test_beta" not in out, out
+    assert "tests/test_beta.py: total 1," in out and "test_beta.py: total 1, passed 1, failed 0, skipped 0, " in out, out
+    assert "cached" not in out.split("test_beta.py:")[1].splitlines()[0], out
 
 
 def test_flutter_gets_one_process_with_concurrency(box):
@@ -57,3 +61,17 @@ def test_process_and_memory_probes():
     assert system.process_started(os.getpid()) == system.process_started(os.getpid()) != 0
     assert system.process_started(2 ** 22 - 3) == 0
     assert system.free_mb() > 0
+
+
+def test_pytest_runs_failed_first_then_fastest(box):
+    root = box.path / "py"
+    (root / "tests").mkdir(parents=True)
+    (root / "pyproject.toml").write_text("[project]\nname = 'x'\nversion = '1'\n", encoding="utf-8")
+    log = (box.path / "order.txt").as_posix()
+    body = "import time\n\n\ndef test_value():\n    open(r'{log}', 'a').write('{name} ')\n    time.sleep({wait})\n    assert {ok}\n"
+    for name, wait, ok in (("a_slow", 0.6, True), ("b_fast", 0, True), ("c_red", 0.3, False)):
+        (root / "tests" / f"test_{name}.py").write_text(body.format(log=log, name=name, wait=wait, ok=ok), encoding="utf-8")
+    box.finish(box.start("final", "lead", root=root))
+    (root / "tests" / "extra.txt").write_text("changed", encoding="utf-8")
+    box.finish(box.start("final", "lead", root=root))
+    assert (box.path / "order.txt").read_text().split()[3:] == ["c_red", "b_fast", "a_slow"]

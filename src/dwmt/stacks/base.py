@@ -1,4 +1,7 @@
+import hashlib
 from pathlib import Path
+
+from dwmt.files import walk
 
 
 def case(name, status, message="", seconds=0.0):
@@ -37,6 +40,15 @@ class Stack:
 
     def build(self, waiter):
         pass
+
+    def stamp(self):
+        total = hashlib.sha256()
+        for path in sorted(walk(self.path)):
+            if path.suffix not in (".pyc", ".log") and path.name != "editor.lock":
+                info = path.stat()
+                total.update(f"{path.relative_to(self.path).as_posix()}|{info.st_size}|{info.st_mtime_ns}\n".encode())
+
+        return total.hexdigest()
 
     def run(self, jobs, waiter):
         raise NotImplementedError

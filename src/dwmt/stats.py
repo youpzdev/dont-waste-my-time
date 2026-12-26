@@ -24,7 +24,8 @@ def summary(entries):
     saved = {"cache": sum(entry.get("saved_cache", 0) for entry in entries),
              "shared": sum(entry.get("saved_shared", 0) for entry in entries),
              "builds": skipped * rebuild_time / rebuilds if rebuilds else 0}
-    counts = {"requests": len(entries), "runs": len(batches), "jobs": sum(entry.get("jobs", 0) for entry in entries),
+    counts = {"requests": len(entries), "merged": len(entries) - len(batches),
+              "runs": sum(bool(entry.get("run") or entry.get("build")) for entry in batches), "jobs": sum(entry.get("jobs", 0) for entry in entries),
               "cached": sum(entry.get("cached", 0) for entry in entries),
               "shared": sum(entry.get("shared", 0) for entry in entries), "builds": skipped,
               "entries": sum(entry.get("grouped", 0) for entry in batches)}
@@ -45,20 +46,20 @@ def report(project, hours):
     entries = [entry for entry in entries if entry["time"] >= time.time() - hours * 3600]
     spent, saved, counts = summary(entries)
     print(t("stats_head", hours=f"{hours:g}", requests=counts["requests"], runs=counts["runs"],
-            merged=counts["requests"] - counts["runs"]))
+            merged=counts["merged"]))
     print()
     print(t("stats_spent"))
     names = {key: t(key) for key in spent}
     width = max(len(name) for name in names.values())
     top = max(spent.values())
     for key, value in spent.items():
-        print(f"  {names[key]:<{width}}  {bar(value, top)}  {value / 60:6.1f} min")
+        print(f"  {names[key]:<{width}}  {bar(value, top)}  {value / 60:6.1f} {t('minutes')}")
     print()
     print(t("stats_saved", minutes=f"{sum(saved.values()) / 60:.1f}"))
     for key, amount, count in (("stats_cache", saved["cache"], counts["cached"]),
                                ("stats_shared", saved["shared"], counts["shared"]),
                                ("stats_builds", saved["builds"], counts["builds"])):
-        print(f"  {amount / 60:6.1f} min  {t(key, count=count)}")
+        print(f"  {amount / 60:6.1f} {t('minutes')}  {t(key, count=count)}")
     print(f"          {t('stats_entries', count=counts['entries'])}")
     print()
     by_code = {code: sum(entry["code"] == code for entry in entries) for code in range(4)}

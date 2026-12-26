@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "dont-waste-my-time"
 version = "0.1.0"
-description = "One shared queue for heavy test runs: Unity, Flutter and pytest"
+description = "One shared queue for heavy test runs when several AI coding agents work in one project: Unity, Flutter, pytest"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "youpzdev" }]

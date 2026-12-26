@@ -25,14 +25,15 @@ def test_five_requests_merge_into_one_run(box):
 
 def test_leader_death_hands_the_queue_over(box):
     lock = box.lock()
-    box.set(delay=4)
+    box.set(hold=True)
     started = [box.start("draft", f"worker{number}", name) for number, name in enumerate(["ATests", "BTests", "CTests"])]
     box.until(lambda: len(box.queued()) == 3, "3 requests")
     lock.unlink()
     box.until(lambda: box.log("run"), "run started")
     holder = int(lock.read_text(encoding="utf-8").split()[0])
     os.kill(holder, signal.SIGTERM if os.name == "nt" else signal.SIGKILL)
-    box.set(delay=0)
+    box.set(hold=False)
+    box.release()
     outcomes = [box.finish(process) for process in started]
     alive = [(code, out) for code, out in outcomes if "total 2," in out]
     assert [code for code, out in alive] == [0, 0], outcomes
@@ -74,7 +75,7 @@ def test_bloated_editor_is_restarted_only_when_nothing_is_unsaved(box):
 def test_foreign_play_mode_is_left_alone(box):
     box.set(playMode="playing")
     process = box.start("draft", "worker", "ATests")
-    time.sleep(8)
+    box.until(lambda: len(box.log("play_mode")) >= 3 and "not started by dwmt" in box.output(), "dwmt polls and says it waits")
     assert process.poll() is None
     assert [line for line in box.log() if line != "play_mode"] == []
     box.set(playMode="stopped")
@@ -131,17 +132,18 @@ def test_build_error_reaches_every_requester(box):
 
 
 def test_third_heavy_run_waits_for_a_slot(box):
-    box.set(delay=6)
+    box.set(hold=True)
     roots = [box.root, box.project("second"), box.project("third")]
     started = [box.start("draft", "worker", "ATests", root=root) for root in roots]
+    busy = "both heavy run slots are busy"
+    box.until(lambda: len(box.runs()) > 2 or (len(box.runs()) == 2 and busy in box.output()),
+              "two runs inside and the third one waiting")
+    assert len(box.runs()) == 2 and busy in box.output(), box.log()
+    box.set(hold=False)
+    box.release()
     outcomes = [box.finish(process) for process in started]
     assert [code for code, out in outcomes] == [0, 0, 0], outcomes
-    running, peak = 0, 0
-    for line in box.log():
-        running += line.startswith("run ") - line.startswith("end ")
-        peak = max(peak, running)
-    assert peak == 2, box.log()
-    assert "both heavy run slots are busy" in "".join(out for code, out in outcomes)
+    assert len(box.runs()) == 3
 
 
 def test_low_memory_waits(box):
@@ -152,7 +154,7 @@ def test_low_memory_waits(box):
     assert box.runs() == []
 
 
-def test_final_runs_only_what_changed_and_draft_refuses(box):
+def test_final_runs_everything_after_any_change_and_draft_refuses(box):
     code, out = box.run("final", "lead")
     assert (code, box.runs()) == (0, ["*"]), out
     assert "PlayMode/ETests: total 2," in out
@@ -160,7 +162,7 @@ def test_final_runs_only_what_changed_and_draft_refuses(box):
     assert (code, len(box.runs()), len(box.log("recompile"))) == (0, 1, 1), out
     (box.root / "unity" / "Assets" / "Scripts" / "C.cs").write_text("class ThingC { int x; }\n", encoding="utf-8")
     code, out = box.run("final", "lead")
-    assert (code, box.runs()) == (0, ["*", "CTests"]), out
+    assert (code, box.runs()) == (0, ["*", "*"]), out
     for argv, part in ((["draft", "a"], "needs a filter"),
                        (["draft", "a", "ATests", "BTests", "CTests", "DTests"], "at most 3"),
                        (["draft", "a", "Nope"], "no suite matches")):
@@ -219,3 +221,10 @@ def test_doctor_reports_reload_and_play_mode_setting(box):
     (box.path / "unity.log").write_text("Domain Reload Profiling: 44000ms\n", encoding="utf-8")
     code, out = box.run("doctor")
     assert code == 0 and "takes 44.0 s" in out and "every Play Mode entry reloads the domain" in out, out
+
+
+def test_cached_answer_does_not_wait_for_the_lock(box):
+    box.run("draft", "worker", "ATests")
+    box.lock()
+    code, out = box.run("draft", "worker", "ATests", "--wait", "3")
+    assert code == 0 and "cached from" in out, out
