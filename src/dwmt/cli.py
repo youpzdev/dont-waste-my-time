@@ -5,7 +5,7 @@ from pathlib import Path
 from dwmt import __version__, doctor, rules, stats, status
 from dwmt.errors import BuildFailed, Expired, Infra, describe_crash
 from dwmt.messages import t
-from dwmt.output import screen
+from dwmt.output import outlive_reader, screen
 from dwmt.project import Project, find_root
 from dwmt.queue import script, submit
 
@@ -52,6 +52,7 @@ def parse(argv):
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     sys.stderr.reconfigure(encoding="utf-8")
+    sys.stdout, sys.stderr = outlive_reader(sys.stdout), outlive_reader(sys.stderr)
     options = parse(sys.argv[1:] if argv is None else argv)
     try:
         project = Project(Path(options.root).resolve() if options.root else find_root(Path.cwd()))

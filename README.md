@@ -80,6 +80,7 @@ Three agents from the same session. `interact` came first, waited for other agen
 | a file changed during the rebuild | rebuilds again before starting the tests |
 | a domain reload got slow | says so in `dwmt doctor`; restarts the editor only if you set `restart` |
 | a Unity run got lost | says so 45 s after Play Mode ended instead of waiting for the full limit |
+| the reader closed the pipe, as in `dwmt draft w \| head` | goes quiet, finishes the run and returns its real exit code |
 | the process holding the lock died | removes the lock |
 | Flutter would eat all the memory | waits for 8 GB free, and allows two heavy runs per machine |
 

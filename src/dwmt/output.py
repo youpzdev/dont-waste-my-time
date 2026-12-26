@@ -1,8 +1,44 @@
+import errno
+import io
+import os
 import shutil
+import stat
 import sys
 import time
 
 from dwmt.messages import t
+
+
+class Pipe(io.RawIOBase):
+    def __init__(self, target):
+        self.target = target
+        self.closed_by_reader = False
+
+    def writable(self):
+        return True
+
+    def fileno(self):
+        return self.target
+
+    def write(self, data):
+        if self.closed_by_reader:
+            return len(data)
+        try:
+            return os.write(self.target, data)
+        except OSError as error:
+            if error.errno not in (errno.EPIPE, errno.EINVAL):
+                raise
+            self.closed_by_reader = True
+            return len(data)
+
+
+def outlive_reader(stream):
+    raw = getattr(stream.buffer, "raw", None)
+    if not isinstance(raw, io.FileIO) or not stat.S_ISFIFO(os.fstat(raw.fileno()).st_mode):
+        return stream
+
+    return io.TextIOWrapper(io.BufferedWriter(Pipe(raw.fileno())), encoding=stream.encoding, errors=stream.errors,
+                            line_buffering=True)
 
 
 class Screen:
