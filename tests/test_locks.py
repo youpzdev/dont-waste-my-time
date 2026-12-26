@@ -74,7 +74,9 @@ def test_state_files_survive_a_reader_holding_them(tmp_path):
     thread = threading.Thread(target=reader)
     thread.start()
     try:
-        for number in range(300):
+        number, give_up = 0, time.time() + 60
+        while (number < 300 or len(reads) <= 100) and time.time() < give_up:
+            number += 1
             write_atomic(target, {"number": number})
             assert read_json(target) == {"number": number}
             if number % 2:

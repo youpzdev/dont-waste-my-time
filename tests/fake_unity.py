@@ -28,9 +28,9 @@ def answer(data):
     sys.exit(0)
 
 
+time.sleep(state().get("delays", {}).get("cli", 0))
 editor = state()
 delays = editor.get("delays", {})
-time.sleep(delays.get("cli", 0))
 if args[0] in ("close", "open"):
     note(f"window {args[0]}")
     time.sleep(delays.get(args[0], 0))
