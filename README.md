@@ -88,7 +88,7 @@ A red result is cached as well, so an agent cannot rerun a failure in a loop hop
 ## How it works
 
 1. **Cache.** Same inputs as last time? The answer comes at once, without the lock or the editor.
-2. **Queue.** Whoever takes the lock first becomes the leader and picks up every request waiting with it.
+2. **Queue.** Requests go in order of arrival. The earliest one becomes the leader and picks up every test request waiting with it.
 3. **Editor.** Someone is playing? Wait.
 4. **Rebuild.** Skipped when `Assets`, `Packages` and `ProjectSettings` have not changed.
 5. **One run.** Exact test names go to `TestRunnerApi`, one Play Mode entry for all suites of a mode. Play Mode runs the assemblies built in step 4, so agents may go on editing C# meanwhile.
