@@ -5,12 +5,15 @@ import sys
 import time
 from pathlib import Path
 
+from dwmt import system
+
 box = Path(sys.argv[1])
 args = sys.argv[2:]
 
 
 def note(text):
-    with (box / "editor.log").open("a", encoding="utf-8", newline="\n") as stream:
+    path = box / "editor.log"
+    with system.mutex(path), path.open("a", encoding="utf-8", newline="\n") as stream:
         stream.write(text + "\n")
 
 

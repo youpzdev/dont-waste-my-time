@@ -6,6 +6,7 @@ import time
 import uuid
 from pathlib import Path
 
+from dwmt import system
 from dwmt.messages import t
 from dwmt.output import screen
 
@@ -69,7 +70,7 @@ def load_state(path):
 
 def append_lines(path, lines):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as stream:
+    with system.mutex(path), path.open("a+b") as stream:
         torn = False
         if stream.seek(0, os.SEEK_END):
             stream.seek(-1, os.SEEK_END)
