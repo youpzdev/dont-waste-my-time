@@ -244,6 +244,7 @@ The 22.9 s includes an 11.7 s rebuild and a second round because the old script 
 - Checked on a live editor on Windows only. Linux and macOS run the test suite with a fake editor in CI; their `Editor.log` paths are not verified.
 - Unity runs rely on `PipelineTestRunner`, an internal class of `com.unity.pipeline`. A package update can break that.
 - Unity and Flutter have no test selection. Any change under `Assets`, `Packages` or `ProjectSettings` drops the cache of all Unity suites.
+- Play Mode is checked right before a bloated editor is restarted, but the check and the close are two CLI calls. Press Play in the second or so between them and the editor still closes.
 - A failed Unity test is printed when the run ends, not the moment it fails.
 - For Flutter the cache sees `pubspec`, `test/`, `assets/`, local packages and whatever the suite imports. A file read from elsewhere is invisible to it.
 - The cache cannot see a dependency outside the project or a variable that is not in `env`. pytest also tracks `PYTHON*`, `PYTEST*` and installed packages. For the rest use `--again`.
