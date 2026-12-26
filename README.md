@@ -17,11 +17,11 @@ Run several Claude Code, Codex or Cursor agents in one Unity project and they fi
 `dwmt` (don't waste my time) puts those runs in one queue. Requests that arrive together run together, unchanged code is answered from cache, and a Play Mode that `dwmt` did not start is left alone. Unity comes first. Flutter and pytest are found automatically, and any other command-line test runner takes three lines of config.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/race-dark.svg">
-  <img src="assets/race-light.svg" width="800" alt="Model on a fake editor: five agents on their own take 276.7 seconds and 10 Play Mode entries, the same requests through dwmt take 94.4 seconds and 1 entry, and the agents fall asleep">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/live-dark.svg">
+  <img src="assets/live-light.svg" width="800" alt="Live session: 8 agents share one Unity editor for 53 minutes, 65 test requests are answered by 31 runs">
 </picture>
 
-Both lanes run on the same clock. Pale blocks are rebuilds, solid ones are test suites. This is a model with delays measured on a live editor. The live numbers are smaller in scope and are listed under [Measurements](#measurements).
+A real session from 26.12.2026: eight agents building one Unity game, drawn from the journal `dwmt` keeps. The 65 test requests that reached the editor took 31 runs, and the busiest run answered five agents at once. All the numbers, the bad ones too, are under [Measurements](#measurements).
 
 ## Install
 
@@ -50,10 +50,10 @@ dwmt final lead                  # every suite
 
 <picture>
   <source media="(max-width: 600px)" srcset="assets/terminal-narrow.svg">
-  <img src="assets/terminal.svg" width="860" alt="Terminal recording: three draft requests wait for the lock, then for a person who is playing, then one test run answers all three; one test fails with expected 12, got 11">
+  <img src="assets/terminal.svg" width="860" alt="Terminal recording from a live Unity project: three agents wait for the lock, then one test run answers all three in 74 seconds; one test fails">
 </picture>
 
-Real output of the tool against a fake editor. While one command holds the lock, three agents ask for their suites. One of them becomes the leader, takes all three requests, waits until the person stops playing and runs once. Each agent gets its own suites and its own exit code.
+Three agents from the same session. `interact` came first, waited for other agents to let go of the lock, picked up `sound` and `autumn` on the way and ran all three requests at once. Each agent got its own tests and its own exit code. `interact` keeps only the answer in its log, so its waiting lines are not shown, and one long failure message is cut. The agents ran it with Russian output; here the same lines use the tool's English wording.
 
 ## You are playing, everyone waits
 
@@ -139,18 +139,18 @@ The cache key is every file under `path` except `.git`, Python caches and virtua
 
 ```text
 $ dwmt stats
-last 24 h: 5 request(s), 2 run(s), merged 2
+last 24 h: 117 request(s), 61 run(s), merged 36
 
-Waiting: 0.6 min on the clock, 1.8 min summed over requests
-  someone is playing          ##############################  0.3 min on the clock, 1.0 summed
-  another run holds the lock  ###########################...  0.3 min on the clock, 0.9 summed
+Waiting: 42.4 min on the clock, 111.2 min summed over requests
+  someone is playing          ..............................  0.0 min on the clock, 0.0 summed
+  another run holds the lock  ##############################  42.4 min on the clock, 111.2 summed
   no free slot or memory      ..............................  0.0 min on the clock, 0.0 summed
   editor not ready            ..............................  0.0 min on the clock, 0.0 summed
 
 Where the time went
-  rebuild and checks  ##################............     0.5 min
-  tests themselves    ####..........................     0.1 min
-  launch overhead     ##############################     0.8 min
+  rebuild and checks  ##########....................     8.3 min
+  tests themselves    ##############################    24.7 min
+  launch overhead     ########......................     6.9 min
 ```
 
 `dwmt stats` splits waiting by cause: someone playing, another run, no free slot or memory, editor not ready. The time you spent playing is never counted as saved.
@@ -230,24 +230,25 @@ Unity, Flutter and pytest projects under the root are found without any config.
 
 ## Measurements
 
-<details>
-<summary>Fake editor: 276.7 s and 10 Play Mode entries against 94.4 s and 1</summary>
+### Eight agents in one live project
 
-Windows, 26.12.2026. Delays taken from a live editor: CLI call 1.0 s, rebuild 11.7 s, launch 5.5 s, suite 14.7 s. Five workers ask for two suites each, five different suites in total.
+26.12.2026, Windows 11, Unity 6000.1.17f1, one open editor, 53 minutes of ordinary work.
 
-| Model, fake editor | without the tool | dwmt |
-|---|---|---|
-| time | 276.7 s | 94.4 s |
-| Play Mode entries | 10 | 1 |
-| rebuilds | 5 | 1 |
-| all five requests again | not measured | 1.4 s, 0 entries |
+| Live session | |
+|---|---|
+| requests | 117: 72 for tests, 45 of the agents' own commands through `dwmt script` |
+| test runs | 31 for the 65 test requests that reached the editor |
+| biggest merge | 5 agents, 9 suites and single tests in one request batch |
+| rebuild | 2.0 to 31.7 s, median 5.8 s |
+| check when sources did not change | 0.2 to 0.3 s |
+| wait for the lock | median 26 s, longest 8.7 min |
+| answers | 52 green, 35 red, 10 did not build, 20 with exit code `3` |
 
-"Without the tool" is a model: workers go one after another, each rebuilds, and each suite pays the launch cost. Your agents may overlap differently.
+Of the 20 answers with code `3`, 12 came before any run started, while the editor was down or scripts did not compile. The other 8 were thrown away because files kept changing, scripts stopped compiling or the Unity CLI returned a broken answer. None of them was reported as green.
 
-</details>
+The cache did not answer once: eight agents change the code faster than anyone asks the same thing twice. Nobody ran the same session without `dwmt`, so there is no "time saved" number here.
 
-<details>
-<summary>Live Unity: 3 Play Mode entries against 1, launch overhead 25.1 s against 6 to 11 s</summary>
+### Against an older runner script
 
 26.12.2026, Windows 11, Unity 6000.1.17f1, unity CLI 1.0.0-beta.13, one project, 3 PlayMode suites, 29 tests, domain reload on Play Mode entry on (1.8 to 2.0 s). Compared with an older runner script: two runs of it (one lost two suites of three), two `dwmt` runs with tests and one repeat from cache. Other agents changed code between runs, so compare the overhead, not test time. One or two samples each, not statistics.
 
@@ -258,11 +259,8 @@ Windows, 26.12.2026. Delays taken from a live editor: CLI call 1.0 s, rebuild 11
 | rebuild and checks | 22.9 s and 7.0 s | 3.7 s and 2.2 s |
 | one unity CLI call | 0.9 to 2.8 s | 0.9 to 2.6 s |
 | starting tests | 2.4 to 2.9 s per suite | 5.5 s and 2.4 s for all |
-| repeat on the same inputs | not measured | 0.4 s |
 
-The 22.9 s includes an 11.7 s rebuild and a second round because the old script did not accept the `completed` answer. Skipping the rebuild was not measured live, only covered by a test.
-
-</details>
+The 22.9 s includes an 11.7 s rebuild and a second round because the old script did not accept the `completed` answer. A repeat on the same inputs came from the `dwmt` cache in 0.4 s.
 
 ## Limitations
 
@@ -270,6 +268,7 @@ The 22.9 s includes an 11.7 s rebuild and a second round because the old script 
 - Unity runs rely on `PipelineTestRunner`, an internal class of `com.unity.pipeline`. A package update can break that.
 - Unity and Flutter have no test selection. Any change under `Assets`, `Packages` or `ProjectSettings` drops the cache of all Unity suites.
 - Play Mode is checked right before a bloated editor is restarted, but the check and the close are two CLI calls. Press Play in the second or so between them and the editor still closes.
+- One broken answer from the `unity` CLI throws the whole run away with code `3`, even if the tests have already finished.
 - A failed Unity test is printed when the run ends, not the moment it fails.
 - For Flutter the cache sees `pubspec`, `test/`, `assets/`, local packages and whatever the suite imports. A file read from elsewhere is invisible to it.
 - The cache cannot see a dependency outside the project or a variable that is not in `env`. pytest also tracks `PYTHON*`, `PYTEST*` and installed packages. For the rest use `--again`.
