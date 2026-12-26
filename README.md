@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="800" alt="dwmt, don't waste my time: five agent lanes merge into one test run line with a single Play Mode entry">
+  <img src="assets/hero-light.svg" width="800" alt="dwmt, don't waste my time: five agents press the same Play button one after another, then stack up and press it once">
 </picture>
 
 # dwmt: one test queue for AI coding agents
@@ -17,11 +17,11 @@ Run several Claude Code, Codex or Cursor agents in one Unity project and they fi
 `dwmt` (don't waste my time) puts those runs in one queue. Requests that arrive together run together, unchanged code is answered from cache, and a Play Mode that `dwmt` did not start is left alone. Unity comes first. Flutter and pytest are found automatically, and any other command-line test runner takes three lines of config.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-dark.svg">
-  <img src="assets/bench-light.svg" width="800" alt="Model on a fake editor: five agents on their own take 276.7 seconds and 10 Play Mode entries, the same requests through dwmt take 94.4 seconds and 1 entry">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/race-dark.svg">
+  <img src="assets/race-light.svg" width="800" alt="Model on a fake editor: five agents on their own take 276.7 seconds and 10 Play Mode entries, the same requests through dwmt take 94.4 seconds and 1 entry, and the agents fall asleep">
 </picture>
 
-This is a model with delays measured on a live editor. The live numbers are smaller in scope and are listed under [Measurements](#measurements).
+Both lanes run on the same clock. Pale blocks are rebuilds, solid ones are test suites. This is a model with delays measured on a live editor. The live numbers are smaller in scope and are listed under [Measurements](#measurements).
 
 ## Install
 
@@ -49,11 +49,20 @@ dwmt final lead                  # every suite
 ## Three agents, one run
 
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/merge-narrow.gif">
-  <img src="assets/merge.gif" width="860" alt="Terminal recording: a script holds the lock, three draft requests queue up, the leader waits while someone is playing, then one test run answers all three; one test fails with expected 12, got 11">
+  <source media="(max-width: 600px)" srcset="assets/terminal-narrow.svg">
+  <img src="assets/terminal.svg" width="860" alt="Terminal recording: three draft requests wait for the lock, then for a person who is playing, then one test run answers all three; one test fails with expected 12, got 11">
 </picture>
 
 Real output of the tool against a fake editor. While one command holds the lock, three agents ask for their suites. One of them becomes the leader, takes all three requests, waits until the person stops playing and runs once. Each agent gets its own suites and its own exit code.
+
+## You are playing, everyone waits
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/playing-dark.svg">
+  <img src="assets/playing-light.svg" width="800" alt="Someone in headphones plays in the editor, five agents sit and wait, then press Play once all together">
+</picture>
+
+`dwmt` never stops a Play Mode it did not start and never rebuilds under it. The queue waits, however long you take, and goes on by itself when you are done.
 
 ## What it does
 
@@ -74,10 +83,12 @@ A red result is cached as well, so an agent cannot rerun a failure in a loop hop
 
 ## How it works
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
-  <img src="assets/flow-light.svg" width="800" alt="Request path: cache check, shared queue with one leader, wait for the editor, rebuild only if needed, one Play Mode entry, separate answers">
-</picture>
+1. **Cache.** Same inputs as last time? The answer comes at once, without the lock or the editor.
+2. **Queue.** Whoever takes the lock first becomes the leader and picks up every request waiting with it.
+3. **Editor.** Someone is playing? Wait. Bloated and nothing is unsaved? Restart it.
+4. **Rebuild.** Skipped when `Assets`, `Packages` and `ProjectSettings` have not changed.
+5. **One run.** Exact test names go to `TestRunnerApi`, one Play Mode entry for all suites of a mode.
+6. **Answers.** Every caller gets its own suites, failures and exit code.
 
 There is no daemon. Every call hashes the files itself, and whoever takes the lock first runs the queue for everyone.
 
@@ -126,7 +137,21 @@ The cache key is every file under `path` except `.git`, Python caches and virtua
 
 ## Where the time went
 
-<img src="assets/stats.gif" width="1078" alt="Terminal recording of dwmt stats: waiting time split by cause, time spent on rebuilds, tests and launches, and work that did not have to run">
+```text
+$ dwmt stats
+last 24 h: 5 request(s), 2 run(s), merged 2
+
+Waiting: 0.6 min on the clock, 1.8 min summed over requests
+  someone is playing          ##############################  0.3 min on the clock, 1.0 summed
+  another run holds the lock  ###########################...  0.3 min on the clock, 0.9 summed
+  no free slot or memory      ..............................  0.0 min on the clock, 0.0 summed
+  editor not ready            ..............................  0.0 min on the clock, 0.0 summed
+
+Where the time went
+  rebuild and checks  ##################............     0.5 min
+  tests themselves    ####..........................     0.1 min
+  launch overhead     ##############################     0.8 min
+```
 
 `dwmt stats` splits waiting by cause: someone playing, another run, no free slot or memory, editor not ready. The time you spent playing is never counted as saved.
 
