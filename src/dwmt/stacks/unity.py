@@ -28,7 +28,8 @@ EXTENSION = re.compile(r"\bstatic\b[^;{}()]*?\b(\w+)\s*(?:<[^<>]*>)?\(\s*this\s"
 MODES = ("EditMode", "PlayMode")
 ATTRIBUTE = (r"\[(?:[^\[\]\n]*?,\s*)?(?:[\w.]+\.)?(?:UnityTest|TestCaseSource|TestCase|Theory|Test)"
              r"(?:Attribute)?\s*[\](,]")
-TRANSIENT = ("timed out", "unreachable", "refused", "reload", "not connected", "invalid response format")
+TRANSIENT = ("timed out", "unreachable", "refused", "reload", "not connected", "invalid response format",
+             "http 400: bad request")
 MISSING = ("pipeline instance", "экземпляр pipeline")
 PATIENCE = 60
 PAUSE = 2
@@ -40,7 +41,8 @@ UNSAVED = ("if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) ret
            "if (UnityEditor.EditorUtility.IsPersistent(o) && UnityEditor.EditorUtility.IsDirty(o)) { "
            "var p = UnityEditor.AssetDatabase.GetAssetPath(o); if (p.StartsWith(\"Assets/\") "
            "|| p.StartsWith(\"Packages/\") || p.StartsWith(\"ProjectSettings/\")) n++; } return n.ToString();")
-START = """if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return "playing";
+START = """if (UnityEditor.SessionState.GetString("dwmt.run", "") == "__RUN__") return "started";
+if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return "playing";
 if (UnityEditor.EditorApplication.isCompiling) return "compiling";
 for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
     if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty) return "unsaved";
@@ -56,6 +58,7 @@ var tick = runner.Assembly.GetType("Unity.Pipeline.Editor.Commands.AutoTickComma
 if (tick != null) tick.GetMethod("KeepTickingForTestRun", flags).Invoke(null, null);
 runner.GetMethod("CheckForPendingTests", flags).Invoke(null, null);
 if ("__MODE__" == "PlayMode") runner.GetMethod("ResetPlayModeAssemblyCache", flags).Invoke(null, null);
+UnityEditor.SessionState.SetString("dwmt.run", "__RUN__");
 var api = UnityEngine.ScriptableObject.CreateInstance<UnityEditor.TestTools.TestRunner.Api.TestRunnerApi>();
 api.RetrieveTestList(UnityEditor.TestTools.TestRunner.Api.TestMode.__MODE__, root => {
 try {
@@ -89,6 +92,10 @@ System.IO.File.WriteAllText("Temp/pipeline_test_status.json", "{\\"id\\":\\"__RU
 }
 });
 return "started";"""
+
+
+class Hung(Infra):
+    pass
 
 
 def exposed(text):
@@ -192,7 +199,9 @@ class Unity(Stack):
         try:
             result = subprocess.run([*self.cli(), *args, "--project-path", str(self.path), "--format", "json"],
                                     capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
-        except (OSError, subprocess.TimeoutExpired) as error:
+        except subprocess.TimeoutExpired as error:
+            raise Hung(t("unity_call", args=shown, error=error))
+        except OSError as error:
             raise Infra(t("unity_call", args=shown, error=error))
         screen.tick()
         try:
@@ -207,33 +216,24 @@ class Unity(Stack):
 
         return any(word in text.lower() for word in TRANSIENT)
 
-    def command(self, *args, run=None):
-        end = time.time() + PATIENCE
-        said = False
+    def command(self, *args):
+        end = None
         while True:
-            answer = self.unity("command", *args)
-            if answer["success"]:
-                return answer["data"]["result"]
-            text = json.dumps(answer["errors"], ensure_ascii=False)
-            if time.time() > end or not self.passing(text):
-                raise Infra(t("unity_call", args="command " + " ".join(args)[:120], error=text[:800]))
-            if not said:
-                screen.say(t("editor_hiccup", seconds=PATIENCE, error=text[:300]))
-                said = True
-            time.sleep(PAUSE)
-            if run and self.begun(run):
-                return "started"
-
-    def begun(self, run):
-        for name in ("pipeline_test_request.json", "pipeline_test_status.json"):
             try:
-                found = read_json(self.path / "Temp" / name)
-            except json.JSONDecodeError:
-                continue
-            if found and found.get("id") == run:
-                return True
-
-        return False
+                answer = self.unity("command", *args)
+            except Hung as error:
+                text, passing = str(error), True
+            else:
+                if answer["success"]:
+                    return answer["data"]["result"]
+                text = json.dumps(answer["errors"], ensure_ascii=False)
+                passing = self.passing(text)
+            if not passing or end and time.time() > end:
+                raise Infra(t("unity_call", args="command " + " ".join(args)[:120], error=text[:800]))
+            if not end:
+                end = time.time() + PATIENCE
+                screen.say(t("editor_hiccup", seconds=PATIENCE, error=text[:300]))
+            time.sleep(PAUSE)
 
     def play_mode(self):
         status = self.command("editor.status")
@@ -475,7 +475,7 @@ class Unity(Stack):
         run = uuid.uuid4().hex
         code = " ".join(START.split("\n")).replace("__RUN__", run).replace("__MODE__", mode).replace("__PATTERN__", pattern.replace(chr(34), chr(34) * 2))
         while True:
-            answer = self.command("eval", code, run=run)
+            answer = self.command("eval", code)
             if answer == "started":
                 write_atomic(self.marker, {"run": run})
                 return run

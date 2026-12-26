@@ -63,7 +63,10 @@ def load_state(path):
     except ValueError as error:
         problem = str(error)
     aside = path.with_name(path.name + ".broken")
-    move(path, aside)
+    try:
+        move(path, aside)
+    except FileNotFoundError:
+        return None
     screen.say(t("state_broken", path=path, aside=aside, error=problem))
 
     return None

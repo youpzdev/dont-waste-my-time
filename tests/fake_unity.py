@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -89,11 +90,22 @@ code = args[2]
 if "PipelineTestRunner" not in code:
     note("unsaved")
     answer({"result": editor.get("unsaved", 0)})
+if os.environ.get("FAKE_LATE"):
+    time.sleep(3)
+elif glitch("late"):
+    subprocess.Popen([sys.executable, *sys.argv], env=dict(os.environ, FAKE_LATE="1"),
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    fail()
+session = box / "session"
+run = re.search(r'\\"id\\":\\"([0-9a-f]+)', code)[1]
+if "SessionState.GetString" in code and session.exists() and session.read_text(encoding="utf-8") == run:
+    answer({"result": "started"})
 if editor["playMode"] != "stopped":
     answer({"result": "playing"})
 if glitch("start"):
     fail()
-run = re.search(r'\\"id\\":\\"([0-9a-f]+)', code)[1]
+if "SessionState.SetString" in code:
+    session.write_text(run, encoding="utf-8")
 mode = re.search(r"TestMode\.(\w+), root", code)[1]
 pattern = re.search(r'IsMatch\(test\.FullName, @"(.*?)"\)', code)[1]
 tests = project / "Assets" / "Tests" / mode

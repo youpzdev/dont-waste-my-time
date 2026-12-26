@@ -1,6 +1,10 @@
 import json
+import subprocess
+import time
+from types import SimpleNamespace
 
 from apps import put
+from dwmt.stacks import unity
 
 
 def abandoned(box):
@@ -93,3 +97,40 @@ def test_run_that_started_behind_a_garbage_reply_is_not_started_twice(box):
     box.set(glitch={"reply": 1})
     code, out = box.run("draft", "w", "ATests")
     assert (code, box.runs()) == (0, ["ATests"]), out
+
+
+def test_bare_bad_request_is_waited_out(box):
+    box.set(glitch={"status": 6}, glitch_text="Pipeline server returned 400 Bad Request: HTTP 400: Bad Request")
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs(), len(box.log("glitch"))) == (0, ["ATests"], 6), out
+
+
+def test_explained_bad_request_is_not_repeated(box):
+    box.set(glitch={"status": 1}, glitch_text="Pipeline server returned 400 Bad Request: Command Not Found.")
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs()) == (3, []) and "Command Not Found" in out, out
+
+
+def test_start_that_the_editor_runs_late_is_not_doubled(box):
+    box.set(glitch={"late": 1})
+    code, out = box.run("draft", "w", "ATests")
+    time.sleep(4)
+    assert (code, box.runs()) == (0, ["ATests"]), out
+
+
+def test_call_that_hung_until_the_timeout_is_repeated(monkeypatch, tmp_path):
+    clock, calls = [1000.0], []
+
+    def run(command, **options):
+        calls.append(command)
+        if len(calls) == 1:
+            clock[0] += options["timeout"]
+            raise subprocess.TimeoutExpired(command, options["timeout"])
+        return SimpleNamespace(stdout=json.dumps({"success": True, "data": {"result": "fine"}, "errors": []}))
+
+    monkeypatch.setattr(unity.subprocess, "run", run)
+    monkeypatch.setattr(unity, "time", SimpleNamespace(time=lambda: clock[0], sleep=lambda seconds: None))
+    stack = object.__new__(unity.Unity)
+    stack.path = tmp_path
+    stack.cli = lambda: ["unity"]
+    assert (stack.command("editor.status"), len(calls)) == ("fine", 2)

@@ -397,33 +397,35 @@ class Turn:
         self.request = request
         self.idle = {}
 
-    def blocks(self, path):
-        other = read_json(path)
-        if not other or (self.project.results / path.name).exists():
-            return False
-        if "script" not in (other["kind"], self.request["kind"]) and other["environment"] == self.request["environment"]:
-            return False
-
-        return system.process_started(other["pid"]) == other["born"]
-
-    def earlier(self):
+    def ahead(self):
+        found = []
         for path in sorted(self.project.queue.glob("*.json")):
             if path.stem >= self.request["id"]:
-                return None
-            if self.idle.get(path.stem, 0) < PATIENCE and self.blocks(path):
-                return path
+                break
+            if self.idle.get(path.stem, 0) >= PATIENCE or (self.project.results / path.name).exists():
+                continue
+            other = load_state(path)
+            if other and system.process_started(other["pid"]) == other["born"]:
+                found.append(other)
 
-        return None
+        return found
+
+    def merges(self, other):
+        if "script" in (other["kind"], self.request["kind"]):
+            return False
+
+        return other["environment"] == self.request["environment"]
 
     def come(self, waiter):
-        path = self.earlier()
-        if not path:
+        ahead = self.ahead()
+        if all(self.merges(other) for other in ahead):
             return True
-        if not held(self.project.lock):
-            self.idle[path.stem] = self.idle.get(path.stem, 0) + POLL
-            waiter.wait(t("turn", who=(load_state(path) or {}).get("who", path.stem)), "lock", quiet=5)
-        else:
+        if held(self.project.lock):
             watch(self.project, waiter)
+        else:
+            first = ahead[0]
+            self.idle[first["id"]] = self.idle.get(first["id"], 0) + POLL
+            waiter.wait(t("turn", who=first["who"]), "lock", quiet=5)
 
         return False
 

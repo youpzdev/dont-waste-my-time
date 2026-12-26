@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from apps import put
+from dwmt.files import remove
 
 HERE = Path(__file__).resolve().parent
 
@@ -235,7 +236,7 @@ def test_build_failure_on_retry_keeps_the_settled_draft(box):
     first = box.start("draft", "one", "ATests")
     second = box.start("draft", "two", "BTests")
     box.until(lambda: len(box.queued()) == 2, "both queued")
-    lock.unlink()
+    remove(lock)
     box.until(lambda: box.log("run"), "run started")
     put(box.root / "unity", "Assets/Scripts/C.cs", "class ThingC {")
     box.set(errors=[{"file": "C.cs", "line": 1, "message": "broken"}])
@@ -299,7 +300,7 @@ def test_old_and_new_versions_share_one_queue(box):
         started = [box.start("draft", f"w{number}", suite, **({"PYTHONPATH": source} if source else {}))
                    for number, (suite, source) in enumerate((("ATests", first), ("BTests", second)))]
         box.until(lambda: len(box.queued()) == 2, "both queued")
-        lock.unlink()
+        remove(lock)
         answers = [box.finish(process) for process in started]
         assert [code for code, out in answers] == [0, 0] and "2 merged" in answers[0][1] + answers[1][1], answers
         write(box, "Assets/Scripts/B.cs", "class ThingB { int next; }\n")()
@@ -322,7 +323,7 @@ def test_build_failure_on_retry_with_a_job_that_was_cached_on_the_first_attempt(
     draft = box.start("draft", "d", "smoke", "ATests.One")
     final = box.start("final", "f")
     box.until(lambda: len(box.queued()) == 2, "both queued")
-    lock.unlink()
+    remove(lock)
     box.until(lambda: len(box.log("run")) > seen, "run started")
     put(box.root / "unity", "Assets/Scripts/B.cs", "class ThingB { int changed; }\n")
     box.set(errors=[{"file": "B.cs", "line": 1, "message": "broken"}])
@@ -388,7 +389,7 @@ def test_failure_outside_the_suites_reaches_a_merged_filter():
 
 @pytest.mark.skipif(os.name != "nt", reason="drives exist only on Windows")
 def test_package_on_another_drive_has_a_name():
-    from dwmt.files import place
+    from dwmt.files import place, remove
 
     assert place(Path("Z:/packages/x/Code.cs"), Path("C:/game")) == "Z:/packages/x/Code.cs"
 
