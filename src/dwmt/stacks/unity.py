@@ -22,7 +22,9 @@ LOG_CHUNK = 1 << 20
 CODE = (".cs", ".asmdef", ".asmref")
 CODE_META = tuple(f"{suffix}.meta" for suffix in CODE)
 READS_SOURCES = re.compile(r'\.(?:cs|asmdef|asmref)\b[^"\n]*"')
-TYPES = re.compile(r"\b(?:class|struct|record|interface|enum)\s+(\w+)")
+COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
+SHAPE = re.compile(r"\bnamespace\s+[\w.]+\s*\{|\b(?:class|struct|record|interface|enum)\s+(\w+)|[{}]")
+EXTENSION = re.compile(r"\bstatic\b[^;{}()]*?\b(\w+)\s*(?:<[^<>]*>)?\(\s*this\s")
 MODES = ("EditMode", "PlayMode")
 ATTRIBUTE = (r"\[(?:[^\[\]\n]*?,\s*)?(?:[\w.]+\.)?(?:UnityTest|TestCaseSource|TestCase|Theory|Test)"
              r"(?:Attribute)?\s*[\](,]")
@@ -86,6 +88,26 @@ System.IO.File.WriteAllText("Temp/pipeline_test_status.json", "{\\"id\\":\\"__RU
 return "started";"""
 
 
+def exposed(text):
+    text = COMMENT.sub("", text)
+    every, outer, spaces, depth = set(), set(), [], 0
+    for found in SHAPE.finditer(text):
+        if found[1]:
+            every.add(found[1])
+            if depth == len(spaces):
+                outer.add(found[1])
+        elif found[0] == "}":
+            depth -= 1
+            if spaces and depth < spaces[-1]:
+                spaces.pop()
+        else:
+            depth += 1
+            if found[0] != "{":
+                spaces.append(depth)
+
+    return (every if depth else outer) | set(EXTENSION.findall(text))
+
+
 class Unity(Stack):
     name = "unity"
     tool = "unity"
@@ -143,6 +165,7 @@ class Unity(Stack):
         folders = [self.assets, self.path / "ProjectSettings", self.path / "Packages", *self.local_packages()]
         folders += [self.path / folder for folder in self.options.get("content", [])]
         files = {path for folder in folders for path in inputs(folder, self.exclude)}
+        files |= {path for path in self.local_packages() if path.is_file()}
         found = dict(manifest(self.path, files, self.known), **self.watched())
 
         return {suite: found for suite in suites}
@@ -150,7 +173,9 @@ class Unity(Stack):
     def stamp(self):
         folders = [*(self.path / name for name in ("Assets", "Packages", "ProjectSettings")), *self.local_packages()]
 
-        return stamp(self.path, (path for folder in folders for path in walk(folder, skip=set()) if not path.name.startswith("InitTestScene")))
+        files = [path for folder in folders for path in walk(folder, skip=set()) if not path.name.startswith("InitTestScene")]
+
+        return stamp(self.path, files + [path for path in self.local_packages() if path.is_file()])
 
     def cli(self):
         chosen = os.environ.get("DWMT_UNITY_CLI")
@@ -251,21 +276,23 @@ class Unity(Stack):
         mark = (info.st_size, info.st_mtime_ns)
         if path not in self.texts or self.texts[path][0] != mark:
             text = path.read_text(encoding="utf-8-sig", errors="replace")
-            self.texts[path] = mark, bool(READS_SOURCES.search(text)), set(TYPES.findall(text))
+            self.texts[path] = mark, bool(READS_SOURCES.search(text)), exposed(text), set(re.findall(r"\w+", text))
 
         return self.texts[path][1:]
 
     def readers(self):
         suites = self.test_files()
         tests = set(self.tests.rglob("*.cs"))
-        helpers = set()
-        for folder in (self.assets, self.path / "Packages", *self.local_packages()):
-            for path in walk(folder, skip=set()):
-                if path.suffix == ".cs" and path not in tests:
-                    reads, types = self.facts(path)
-                    helpers |= types if reads else set()
-        found = {path for path in tests if self.facts(path)[0]
-                 or helpers & set(re.findall(r"\w+", path.read_text(encoding="utf-8-sig")))}
+        sources = tests | {path for folder in (self.assets, self.path / "Packages", *self.local_packages())
+                           for path in walk(folder, skip=set()) if path.suffix == ".cs"}
+        facts = {path: self.facts(path) for path in sources}
+        found = {path for path in sources if facts[path][0]}
+        fresh = found
+        while fresh:
+            helpers = {name for path in fresh for name in facts[path][1]}
+            fresh = {path for path in sources - found if helpers & facts[path][2]}
+            found |= fresh
+        found &= tests
         if found - set(suites.values()):
             return set(suites)
 
@@ -411,7 +438,7 @@ class Unity(Stack):
             cases = [item for item in outcome["cases"] if self.selects(suite, part, item["name"])]
             owned.update(item["name"] for item in cases)
             results[(suite, part)] = {"cases": cases, "seconds": sum(item["seconds"] for item in cases)}
-        strays = [item for item in outcome["cases"] if item["name"] not in owned and item["status"] == "Failed"]
+        strays = [dict(item, stray=True) for item in outcome["cases"] if item["name"] not in owned and item["status"] == "Failed"]
         for result in results.values():
             result["cases"] = result["cases"] + strays
 

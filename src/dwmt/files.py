@@ -133,11 +133,18 @@ def digest(path, known):
     return result
 
 
+def place(path, base):
+    if os.path.splitdrive(os.path.abspath(path))[0].lower() != os.path.splitdrive(os.path.abspath(base))[0].lower():
+        return Path(path).as_posix()
+
+    return os.path.relpath(path, base).replace(os.sep, "/")
+
+
 def manifest(base, paths, known=None):
     found = {}
     for path in paths:
         try:
-            found[os.path.relpath(path, base).replace(os.sep, "/")] = digest(path, known)
+            found[place(path, base)] = digest(path, known)
         except FileNotFoundError:
             continue
 
@@ -151,7 +158,7 @@ def stamp(base, paths):
             info = path.stat()
         except FileNotFoundError:
             continue
-        total.update(f"{os.path.relpath(path, base).replace(os.sep, '/')}|{info.st_size}|{info.st_mtime_ns}\n".encode())
+        total.update(f"{place(path, base)}|{info.st_size}|{info.st_mtime_ns}\n".encode())
 
     return total.hexdigest()
 

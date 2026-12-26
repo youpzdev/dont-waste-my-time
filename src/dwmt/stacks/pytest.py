@@ -270,7 +270,7 @@ class Pytest(Stack):
             wrong = item.findall("failure") + item.findall("error")
             if item not in owned and wrong:
                 name = f"{item.get('classname', '')}.{item.get('name')}".lstrip(".")
-                strays.append(case(name, "Failed", "\n".join(found.get("message", "") for found in wrong)))
+                strays.append(dict(case(name, "Failed", "\n".join(found.get("message", "") for found in wrong)), stray=True))
         for result in results.values():
             result["cases"] = result["cases"] + strays
         if code == 1 and not any(found["status"] == "Failed" for result in results.values() for found in result["cases"]):

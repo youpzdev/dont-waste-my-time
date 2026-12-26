@@ -27,7 +27,7 @@ def summarize(outcome):
 
 
 def narrow(entry, stack, suite, part):
-    cases = [item for item in entry["cases"] if stack.selects(suite, part, item["name"])]
+    cases = [item for item in entry["cases"] if item.get("stray") or stack.selects(suite, part, item["name"])]
 
     return summarize({"cases": cases, "seconds": sum(item["seconds"] for item in cases)})
 
@@ -72,6 +72,7 @@ class Batch:
         self.moved = {}
         self.later = {}
         self.settled = set()
+        self.answers = {}
         self.seals = {}
         self.disturbed = []
         self.repeated = False
@@ -156,6 +157,8 @@ class Batch:
             self.settled.update(job for job in jobs if job not in doubts)
             if not doubts:
                 return
+            self.answers = {request["id"]: self.answer(request) for request in self.requests
+                            if request["kind"] == "draft" and self.settled.issuperset(request["jobs"])}
             names = sorted({name for found in doubts.values() for name in found})
             self.disturbed = names[:5]
             if last:
@@ -266,6 +269,7 @@ class Batch:
         write_atomic(self.project.cache, cache)
 
     def answer(self, request):
+        trouble = ""
         lines, failures, code, hits, saved, shared, saved_shared = [], [], 0, 0, 0, 0, 0
         for job in request["jobs"]:
             index, suite, part = job
@@ -284,6 +288,7 @@ class Batch:
                     saved_shared += result["seconds"]
             if "infra" in result:
                 lines.append(t("not_run", title=title, reason=result["infra"]))
+                trouble = trouble or result["infra"]
                 code = 3
                 continue
             lines.append(t("result", title=title, total=result["total"], passed=result["passed"],
@@ -293,6 +298,7 @@ class Batch:
                 code = max(code, 1)
             if not result["total"]:
                 lines.append(t("empty_filter", title=title))
+                trouble = trouble or t("trouble_filter")
                 code = 3
             failures += [f"  {title} :: {item['name']}: {item['message']}" for item in result["failed"]]
             if (request["id"], job) in self.refused:
@@ -301,6 +307,7 @@ class Batch:
             lines += [t("failures", count=len(failures)), *failures]
         if not request["jobs"] and not request.get("skipped"):
             lines.append(t("no_tests", root=self.project.root))
+            trouble = t("trouble_empty")
             code = 3
         elif request["kind"] != "draft":
             lines += self.empty
@@ -315,12 +322,11 @@ class Batch:
                 lines.append(t(key, files=", ".join(names[:5]) + (f" (+{len(names) - 5})" if len(names) > 5 else "")))
         if any(job in self.moved for job in request["jobs"]):
             code = code or 3
-        figures = {"cached": hits, "saved_cache": saved, "shared": shared, "saved_shared": saved_shared}
+            trouble = trouble or t("trouble_moved")
+        figures = {"cached": hits, "saved_cache": saved, "shared": shared, "saved_shared": saved_shared,
+                   "trouble": trouble[:400]}
 
         return code, lines, figures
-
-    def answered(self, request):
-        return request["kind"] == "draft" and self.settled.issuperset(request["jobs"])
 
     def finish(self, request, code, lines, figures):
         report = {"code": code, "lines": lines}
@@ -372,13 +378,13 @@ def lead(project, own, waiter, leader, nested):
         remove(project.queue / f"{own}.json")
         raise
     except BuildFailed as error:
-        failed = 2, [t("build_failed", count=len(error.errors)), *error.errors], empty
-        answers = [(request, *(batch.answer(request) if batch.answered(request) else failed)) for request in requests]
+        failed = 2, [t("build_failed", count=len(error.errors)), *error.errors], dict(empty, trouble=error.errors[0][:400])
+        answers = [(request, *batch.answers.get(request["id"], failed)) for request in requests]
     except Infra as error:
-        failed = 3, [t("infra", error=error)], empty
-        answers = [(request, *(batch.answer(request) if batch.answered(request) else failed)) for request in requests]
+        failed = 3, [t("infra", error=error)], dict(empty, trouble=str(error)[:400])
+        answers = [(request, *batch.answers.get(request["id"], failed)) for request in requests]
     except Exception as error:
-        answers = [(request, 3, [describe_crash(error)], empty) for request in requests]
+        answers = [(request, 3, [describe_crash(error)], dict(empty, trouble=describe_crash(error)[:400])) for request in requests]
     blocked.append(project, waiter.flush())
     for answer in answers:
         batch.finish(*answer)

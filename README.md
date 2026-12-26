@@ -251,6 +251,19 @@ Of the 20 answers with code `3`, 12 came before any run started, while the edito
 
 The cache did not answer once: eight agents change the code faster than anyone asks the same thing twice. Nobody ran the same session without `dwmt`, so there is no "time saved" number here.
 
+### Agents that edit code during runs
+
+A model, not a live session: real `dwmt` processes against a fake editor with delays taken from the live one (rebuild 5.8 s, Play Mode entry 5 s, tests 8 s). Eight agents, three requests each, every agent edits its own C# file while others test. One run of each, the new version twice with the same result.
+
+| Model | plain lock | dwmt 0.2.0 before this change | dwmt now |
+|---|---|---|---|
+| all work done in | 8.7 min | 7.7 min | 5.3 min |
+| Play Mode entries for 24 requests | 24 | 12 | 9 |
+| median wait for an answer | 141 s | 115 s | 73 s |
+| answers thrown away with code `3` | 0 | 5 | 0 |
+
+A plain lock does not check whether files changed under the run, so its zero says nothing about trust.
+
 ### Against an older runner script
 
 26.12.2026, Windows 11, Unity 6000.1.17f1, unity CLI 1.0.0-beta.13, one project, 3 PlayMode suites, 29 tests, domain reload on Play Mode entry on (1.8 to 2.0 s). Compared with an older runner script: two runs of it (one lost two suites of three), two `dwmt` runs with tests and one repeat from cache. Other agents changed code between runs, so compare the overhead, not test time. One or two samples each, not statistics.
@@ -278,7 +291,7 @@ The 22.9 s includes an 11.7 s rebuild and a second round because the old script 
 - Tests that write files into the project on every run never get a green answer. Write them elsewhere, or for `command` add the folder to `ignore`.
 - `--affected` does not notice a test that reads a changed `.py` file as data.
 - `restart` and Flutter `--concurrency` were not tried against the real tools.
-- A result kept after a C# edit rests on the files in `Library/ScriptAssemblies`. Suites whose test file contains `.cs"` are taken for ones that read sources and are run again. A test that reads a `.cs` file through game code is not noticed. `final` never keeps such a result.
+- A result kept after a C# edit rests on the files in `Library/ScriptAssemblies`. A suite is run again if its file, or a type it names, mentions a source path such as `"*.cs"`. A test that walks a folder without naming the extension is not noticed. `final` never keeps such a result.
 
 ## Related tools
 
