@@ -32,6 +32,7 @@ TABLE = {
     "stage_script": ("running your command", "выполняется команда"),
 
     "lock_held": ("lock is held by {holder}", "замок у {holder}"),
+    "turn": ("{who} came earlier and has not taken the lock yet", "{who} в очереди раньше и ещё не взял замок"),
     "lock_neighbour": ("a neighbour", "соседа"),
     "leader_waits": ("lock is held by {holder}, the leader is waiting: {reason}",
                      "замок у {holder}, ведущий ждёт: {reason}"),

@@ -46,6 +46,14 @@ def alive(path, holder):
     return system.started_at(int(parts[0])) <= path.stat().st_mtime + REUSE_MARGIN
 
 
+def held(path):
+    try:
+        holder = read_lock(path)
+        return bool(holder) and alive(path, holder)
+    except (PermissionError, FileNotFoundError):
+        return True
+
+
 def create(path, text):
     temp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     temp.write_text(text, encoding="utf-8")

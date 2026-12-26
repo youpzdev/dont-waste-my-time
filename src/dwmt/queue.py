@@ -7,7 +7,7 @@ import uuid
 from dwmt import blocked, system
 from dwmt.errors import BuildFailed, Expired, Infra, describe_crash
 from dwmt.files import changed, fingerprint, load_state, read_json, remove, write_atomic
-from dwmt.locks import Waiter, owner_of, read_lock, slot, try_lock, unlock
+from dwmt.locks import POLL, Waiter, held, owner_of, read_lock, slot, try_lock, unlock
 from dwmt.messages import t
 from dwmt.output import screen
 from dwmt.stacks.unity import Unity
@@ -16,6 +16,7 @@ from dwmt.stats import journal
 AGAIN_LIMIT = 2
 DRAFT_LIMIT = 3
 SETTLE = 3
+PATIENCE = 10
 
 
 def summarize(outcome):
@@ -390,6 +391,43 @@ def lead(project, own, waiter, leader, nested):
         batch.finish(*answer)
 
 
+class Turn:
+    def __init__(self, project, request):
+        self.project = project
+        self.request = request
+        self.idle = {}
+
+    def blocks(self, path):
+        other = read_json(path)
+        if not other or (self.project.results / path.name).exists():
+            return False
+        if "script" not in (other["kind"], self.request["kind"]) and other["environment"] == self.request["environment"]:
+            return False
+
+        return system.process_started(other["pid"]) == other["born"]
+
+    def earlier(self):
+        for path in sorted(self.project.queue.glob("*.json")):
+            if path.stem >= self.request["id"]:
+                return None
+            if self.idle.get(path.stem, 0) < PATIENCE and self.blocks(path):
+                return path
+
+        return None
+
+    def come(self, waiter):
+        path = self.earlier()
+        if not path:
+            return True
+        if not held(self.project.lock):
+            self.idle[path.stem] = self.idle.get(path.stem, 0) + POLL
+            waiter.wait(t("turn", who=(load_state(path) or {}).get("who", path.stem)), "lock", quiet=5)
+        else:
+            watch(self.project, waiter)
+
+        return False
+
+
 def watch(project, waiter):
     status = load_state(project.status)
     holder = owner_of(project.lock)
@@ -434,8 +472,11 @@ def submit(project, kind, who, filters, again, wait):
     waiter = Waiter(project.status, wait)
     nested = nested_in_script(project)
     lock = project.lock.with_name(project.lock.name + ".nested") if nested else project.lock
+    turn = Turn(project, request)
     try:
         while not answer.exists():
+            if not nested and not turn.come(waiter):
+                continue
             if try_lock(lock, f"dwmt-{who}"):
                 waiter.leading = True
                 try:
@@ -477,7 +518,12 @@ def script(project, who, command, wait, limit):
     mine = project.queue / f"{request['id']}.json"
     write_atomic(mine, request)
     try:
-        while not try_lock(project.lock, f"dwmt-{who}"):
+        turn = Turn(project, request)
+        while True:
+            if not turn.come(waiter):
+                continue
+            if try_lock(project.lock, f"dwmt-{who}"):
+                break
             waiter.wait(t("lock_held", holder=owner_of(project.lock)), "lock", quiet=5)
         locked = waiter.leading = True
         waited = time.time() - arrived
