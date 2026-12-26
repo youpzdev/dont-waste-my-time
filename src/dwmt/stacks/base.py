@@ -14,7 +14,7 @@ class Stack:
     limit = 900
     min_free_mb = 0
     skipped_build = False
-    compiled = False
+    compiled = ""
 
     def __init__(self, path, options):
         self.path = path
@@ -66,7 +66,10 @@ class Stack:
     def disturbed(self, before, after):
         return changed(before, after)
 
-    def doubt(self, suite, names, before, after, seal):
+    def selects(self, suite, part, name):
+        return part in name
+
+    def doubt(self, suite, names, before, after, readers):
         return names
 
     def stamp(self):

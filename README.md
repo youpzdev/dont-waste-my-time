@@ -73,8 +73,10 @@ Three agents from the same session. `interact` came first, waited for other agen
 | nothing changed since the last run | answers from cache, without the lock or the editor |
 | you are playing in the editor | waits, and never stops Play Mode or rebuilds under you |
 | sources did not change | skips the Unity rebuild |
-| a file changed during the run | runs once more, then exits with `3` and names the file instead of calling it green |
-| a domain reload takes 12 s or more | restarts the bloated editor, unless something is unsaved |
+| C# is edited while Unity tests run | keeps the result if the compiled assemblies did not change, and names the files edited since |
+| any other file changed during the run | runs the affected suites once more, then exits with `3` and names the file instead of calling it green |
+| a file changed during the rebuild | rebuilds again before starting the tests |
+| a domain reload got slow | says so in `dwmt doctor`; restarts the editor only if you set `restart` |
 | a Unity run got lost | says so 45 s after Play Mode ended instead of waiting for the full limit |
 | the process holding the lock died | removes the lock |
 | Flutter would eat all the memory | waits for 8 GB free, and allows two heavy runs per machine |
@@ -85,9 +87,9 @@ A red result is cached as well, so an agent cannot rerun a failure in a loop hop
 
 1. **Cache.** Same inputs as last time? The answer comes at once, without the lock or the editor.
 2. **Queue.** Whoever takes the lock first becomes the leader and picks up every request waiting with it.
-3. **Editor.** Someone is playing? Wait. Bloated and nothing is unsaved? Restart it.
+3. **Editor.** Someone is playing? Wait.
 4. **Rebuild.** Skipped when `Assets`, `Packages` and `ProjectSettings` have not changed.
-5. **One run.** Exact test names go to `TestRunnerApi`, one Play Mode entry for all suites of a mode.
+5. **One run.** Exact test names go to `TestRunnerApi`, one Play Mode entry for all suites of a mode. Play Mode runs the assemblies built in step 4, so agents may go on editing C# meanwhile.
 6. **Answers.** Every caller gets its own suites, failures and exit code.
 
 There is no daemon. Every call hashes the files itself, and whoever takes the lock first runs the queue for everyone.
@@ -204,6 +206,7 @@ Unity, Flutter and pytest projects under the root are found without any config.
 | `path` | Folder of that project, relative to the root |
 | `limit` | Seconds one run may take, 900 by default |
 | `min_free_mb` | Free memory required before a run, 8192 by default for Flutter |
+| `restart` | Unity only: restart the editor when a domain reload takes this many seconds and nothing is unsaved. Off by default. If a fresh editor is slow too, the next restart waits until the reload takes twice as long |
 | `env` | Environment variables that affect the tests and belong in the cache key |
 | `concurrency` | Flutter only, otherwise picked from cores and memory |
 | `tests` | Unity only: tests folder, `Assets/Tests` by default |
@@ -274,7 +277,8 @@ The 22.9 s includes an 11.7 s rebuild and a second round because the old script 
 - The cache cannot see a dependency outside the project or a variable that is not in `env`. pytest also tracks `PYTHON*`, `PYTEST*` and installed packages. For the rest use `--again`.
 - Tests that write files into the project on every run never get a green answer. Write them elsewhere, or for `command` add the folder to `ignore`.
 - `--affected` does not notice a test that reads a changed `.py` file as data.
-- Restarting a bloated editor and Flutter `--concurrency` were not tried against the real tools.
+- `restart` and Flutter `--concurrency` were not tried against the real tools.
+- A result kept after a C# edit rests on the files in `Library/ScriptAssemblies`. Suites whose test file contains `.cs"` are taken for ones that read sources and are run again. A test that reads a `.cs` file through game code is not noticed. `final` never keeps such a result.
 
 ## Related tools
 

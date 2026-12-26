@@ -18,9 +18,11 @@ from dwmt.stacks.base import Stack, case
 
 SLOW_RELOAD = 12
 LOST_EVERY = 15
+LOG_CHUNK = 1 << 20
 CODE = (".cs", ".asmdef", ".asmref")
 CODE_META = tuple(f"{suffix}.meta" for suffix in CODE)
-READS_SOURCES = '.cs"'
+READS_SOURCES = re.compile(r'\.(?:cs|asmdef|asmref)\b[^"\n]*"')
+TYPES = re.compile(r"\b(?:class|struct|record|interface|enum)\s+(\w+)")
 MODES = ("EditMode", "PlayMode")
 ATTRIBUTE = (r"\[(?:[^\[\]\n]*?,\s*)?(?:[\w.]+\.)?(?:UnityTest|TestCaseSource|TestCase|Theory|Test)"
              r"(?:Attribute)?\s*[\](,]")
@@ -87,7 +89,7 @@ return "started";"""
 class Unity(Stack):
     name = "unity"
     tool = "unity"
-    compiled = True
+    compiled = "Library/ScriptAssemblies"
 
     def __init__(self, path, options):
         super().__init__(path, options)
@@ -99,6 +101,7 @@ class Unity(Stack):
         self.built = None
         self.late = ""
         self.fresh = None
+        self.texts = {}
 
     def mode(self, path):
         if any(part in ("EditMode", "Editor") for part in path.relative_to(self.path).parts):
@@ -145,8 +148,9 @@ class Unity(Stack):
         return {suite: found for suite in suites}
 
     def stamp(self):
-        return stamp(self.path, (path for folder in ("Assets", "Packages", "ProjectSettings")
-                                 for path in walk(self.path / folder, skip=set()) if not path.name.startswith("InitTestScene")))
+        folders = [*(self.path / name for name in ("Assets", "Packages", "ProjectSettings")), *self.local_packages()]
+
+        return stamp(self.path, (path for folder in folders for path in walk(folder, skip=set()) if not path.name.startswith("InitTestScene")))
 
     def cli(self):
         chosen = os.environ.get("DWMT_UNITY_CLI")
@@ -239,16 +243,39 @@ class Unity(Stack):
         files = sorted(library.glob("*.dll"))
         if not files:
             return None
+
+        return {"code": stamp(library, files), "readers": self.readers()}
+
+    def facts(self, path):
+        info = path.stat()
+        mark = (info.st_size, info.st_mtime_ns)
+        if path not in self.texts or self.texts[path][0] != mark:
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+            self.texts[path] = mark, bool(READS_SOURCES.search(text)), set(TYPES.findall(text))
+
+        return self.texts[path][1:]
+
+    def readers(self):
         suites = self.test_files()
-        readers = {path for path in self.tests.rglob("*.cs") if READS_SOURCES in path.read_text(encoding="utf-8-sig")}
-        shared = readers - set(suites.values())
+        tests = set(self.tests.rglob("*.cs"))
+        helpers = set()
+        for folder in (self.assets, self.path / "Packages", *self.local_packages()):
+            for path in walk(folder, skip=set()):
+                if path.suffix == ".cs" and path not in tests:
+                    reads, types = self.facts(path)
+                    helpers |= types if reads else set()
+        found = {path for path in tests if self.facts(path)[0]
+                 or helpers & set(re.findall(r"\w+", path.read_text(encoding="utf-8-sig")))}
+        if found - set(suites.values()):
+            return set(suites)
 
-        return {"code": stamp(library, files), "readers": set(suites) if shared
-                else {suite for suite, path in suites.items() if path in readers}}
+        return {suite for suite, path in suites.items() if path in found}
 
-    def doubt(self, suite, names, before, after, seal):
-        now = self.seal() if names else None
-        if not seal or not now or now["code"] != seal["code"] or suite in seal["readers"] | now["readers"]:
+    def selects(self, suite, part, name):
+        return f".{suite.split('/')[1]}.{part}".lower() in f".{name}".lower()
+
+    def doubt(self, suite, names, before, after, readers):
+        if suite in readers:
             return names
 
         return [name for name in names if not name.startswith(("Assets/", "Packages/"))
@@ -300,9 +327,19 @@ class Unity(Stack):
         log = self.log_path()
         if not log.exists():
             return None
-        found = re.findall(rb"Domain Reload Profiling: (\d+)ms", log.read_bytes())
+        with log.open("rb") as stream:
+            left, tail = stream.seek(0, os.SEEK_END), b""
+            while left:
+                size = min(LOG_CHUNK, left)
+                left -= size
+                stream.seek(left)
+                chunk = stream.read(size) + tail
+                found = re.findall(rb"Domain Reload Profiling: (\d+)ms", chunk)
+                if found:
+                    return int(found[-1]) / 1000
+                tail = chunk[:64]
 
-        return int(found[-1]) / 1000 if found else None
+        return None
 
     def refresh(self, waiter):
         limit = self.options.get("restart")
@@ -310,6 +347,9 @@ class Unity(Stack):
         if seconds is None:
             return
         fresh = load_state(self.fresh)
+        if fresh and fresh["seconds"] is None:
+            write_atomic(self.fresh, {"seconds": seconds})
+            return
         if seconds < max(limit, 2 * fresh["seconds"] if fresh else 0):
             return
         try:
@@ -368,8 +408,7 @@ class Unity(Stack):
     def share(self, wanted, outcome):
         results, owned = {}, set()
         for suite, part in wanted:
-            needle = f".{suite.split('/')[1]}.{part}".lower()
-            cases = [item for item in outcome["cases"] if needle in f".{item['name']}".lower()]
+            cases = [item for item in outcome["cases"] if self.selects(suite, part, item["name"])]
             owned.update(item["name"] for item in cases)
             results[(suite, part)] = {"cases": cases, "seconds": sum(item["seconds"] for item in cases)}
         strays = [item for item in outcome["cases"] if item["name"] not in owned and item["status"] == "Failed"]

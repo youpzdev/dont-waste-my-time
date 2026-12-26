@@ -219,6 +219,11 @@ class Pytest(Stack):
                 return found
         raise Infra(t("no_python", folder=self.path))
 
+    def selects(self, suite, part, name):
+        wanted = part.replace("::", ".")
+
+        return name == wanted or name.startswith((wanted + ".", wanted + "["))
+
     def run(self, jobs, waiter):
         whole = {suite for suite, part in jobs if not part}
         targets = [suite if not part else f"{suite}::{part.replace('.', '::')}" for suite, part in jobs

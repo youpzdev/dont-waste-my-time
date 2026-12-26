@@ -61,6 +61,8 @@ if args[0] == "recompile":
     if editor.get("library", True) and not (library.exists() and library.read_text(encoding="utf-8") == code):
         library.parent.mkdir(parents=True, exist_ok=True)
         library.write_text(code, encoding="utf-8")
+    if editor.get("churn"):
+        (project / "Assets" / "Scripts" / "B.cs").write_text(f"class ThingB {{ int at{time.time_ns()}; }}\n", encoding="utf-8")
     answer({"status": "up_to_date", "errors": editor["errors"]})
 if args[:2] != ["command", "eval"]:
     note(" ".join(args))

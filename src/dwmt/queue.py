@@ -26,8 +26,8 @@ def summarize(outcome):
             "seconds": outcome["seconds"], "cases": cases}
 
 
-def narrow(entry, part):
-    cases = [item for item in entry["cases"] if part.lower() in item["name"].lower()]
+def narrow(entry, stack, suite, part):
+    cases = [item for item in entry["cases"] if stack.selects(suite, part, item["name"])]
 
     return summarize({"cases": cases, "seconds": sum(item["seconds"] for item in cases)})
 
@@ -71,6 +71,7 @@ class Batch:
         self.nested = nested
         self.moved = {}
         self.later = {}
+        self.settled = set()
         self.seals = {}
         self.disturbed = []
         self.repeated = False
@@ -139,11 +140,10 @@ class Batch:
 
     def execute(self):
         cache = load_state(self.project.cache) or {}
-        settled = set()
         for last in (False, True):
             planned = self.plan(cache)
             strict = {job for request in self.requests if request["kind"] != "draft" for job in request["jobs"]}
-            jobs = [job for job in planned if job not in settled or job in strict]
+            jobs = [job for job in planned if job not in self.settled or job in strict]
             before, unsettled = self.settle(jobs, cache)
             hashes = {job: fingerprint(found) for job, found in before.items()}
             todo = self.split(jobs, cache, hashes)
@@ -153,7 +153,7 @@ class Batch:
             self.project.forget()
             doubts = self.judge(jobs, strict, before, self.project.manifests(jobs), unsettled)
             self.remember(cache, before, hashes, todo, doubts)
-            settled.update(job for job in jobs if job not in doubts)
+            self.settled.update(job for job in jobs if job not in doubts)
             if not doubts:
                 return
             names = sorted({name for found in doubts.values() for name in found})
@@ -170,7 +170,8 @@ class Batch:
             todo = self.split(jobs, cache, {job: fingerprint(found) for job, found in before.items()})
             if not todo:
                 return before, {}
-            self.build({job[0] for job in todo})
+            built = {job[0] for job in todo}
+            self.build(built)
             self.seals = {index: stack.seal() for index, stack in enumerate(self.project.stacks)}
             compiled = [job for job in jobs if self.project.stacks[job[0]].compiled]
             tree = self.project.tree() if self.tree else ""
@@ -179,8 +180,8 @@ class Batch:
                      if (names := self.project.stacks[job[0]].disturbed(before[job], after[job]))}
             if not moved:
                 self.tree = tree
-                for stack in self.project.stacks:
-                    stack.confirm()
+                for index in built:
+                    self.project.stacks[index].confirm()
                 return {**before, **after}, {}
             if left:
                 names = sorted({name for found in moved.values() for name in found})
@@ -190,13 +191,18 @@ class Batch:
 
     def judge(self, jobs, strict, before, after, unsettled):
         doubts = {}
+        seals = {index: self.project.stacks[index].seal() for index in {job[0] for job in jobs}}
         for job in jobs:
+            self.later.pop(job, None)
             names = changed(before[job], after[job])
             stack = self.project.stacks[job[0]]
-            if job in unsettled or job in strict:
+            old, new = self.seals[job[0]], seals[job[0]]
+            if old and (not new or old["code"] != new["code"]):
+                doubt = names or [stack.compiled]
+            elif not old or job in unsettled or job in strict:
                 doubt = names or unsettled.get(job)
             else:
-                doubt = stack.doubt(job[1], names, before[job], after[job], self.seals[job[0]])
+                doubt = stack.doubt(job[1], names, before[job], after[job], old["readers"] | new["readers"])
             if doubt:
                 doubts[job] = doubt
             elif names:
@@ -234,7 +240,7 @@ class Batch:
             for key in wanted:
                 result = results[(key[0], "")] if key in covered else results[key]
                 if "infra" not in result:
-                    result = narrow(result, key[1]) if key in covered else summarize(result)
+                    result = narrow(result, stack, *key) if key in covered else summarize(result)
                     if key not in covered:
                         self.test_seconds += result["seconds"]
                 self.done[wanted[key]] = result
@@ -313,6 +319,9 @@ class Batch:
 
         return code, lines, figures
 
+    def answered(self, request):
+        return request["kind"] == "draft" and self.settled.issuperset(request["jobs"])
+
     def finish(self, request, code, lines, figures):
         report = {"code": code, "lines": lines}
         journal(self.project, who=request["who"], kind=request["kind"], code=code, batch=self.id,
@@ -363,9 +372,11 @@ def lead(project, own, waiter, leader, nested):
         remove(project.queue / f"{own}.json")
         raise
     except BuildFailed as error:
-        answers = [(request, 2, [t("build_failed", count=len(error.errors)), *error.errors], empty) for request in requests]
+        failed = 2, [t("build_failed", count=len(error.errors)), *error.errors], empty
+        answers = [(request, *(batch.answer(request) if batch.answered(request) else failed)) for request in requests]
     except Infra as error:
-        answers = [(request, 3, [t("infra", error=error)], empty) for request in requests]
+        failed = 3, [t("infra", error=error)], empty
+        answers = [(request, *(batch.answer(request) if batch.answered(request) else failed)) for request in requests]
     except Exception as error:
         answers = [(request, 3, [describe_crash(error)], empty) for request in requests]
     blocked.append(project, waiter.flush())

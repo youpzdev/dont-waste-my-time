@@ -123,7 +123,7 @@ def inputs(root, exclude=(), skip=frozenset()):
 
 def digest(path, known):
     info = path.stat()
-    mark = (info.st_size, info.st_mtime_ns)
+    mark = (info.st_size, info.st_mtime_ns, info.st_ino)
     if known is not None and path in known and known[path][0] == mark:
         return known[path][1]
     result = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -151,7 +151,7 @@ def stamp(base, paths):
             info = path.stat()
         except FileNotFoundError:
             continue
-        total.update(f"{path.relative_to(base).as_posix()}|{info.st_size}|{info.st_mtime_ns}\n".encode())
+        total.update(f"{os.path.relpath(path, base).replace(os.sep, '/')}|{info.st_size}|{info.st_mtime_ns}\n".encode())
 
     return total.hexdigest()
 
