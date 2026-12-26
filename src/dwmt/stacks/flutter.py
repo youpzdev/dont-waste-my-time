@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dwmt import system
 from dwmt.errors import BuildFailed, Infra
-from dwmt.files import digest, walk
+from dwmt.files import manifest, walk
 from dwmt.messages import t
 from dwmt.output import screen
 from dwmt.stacks.base import Stack, case
@@ -19,7 +19,7 @@ class Flutter(Stack):
     def suites(self):
         return sorted(path.relative_to(self.path).as_posix() for path in (self.path / "test").rglob("*_test.dart"))
 
-    def hashes(self, suites):
+    def manifests(self, suites):
         pubspec = (self.path / "pubspec.yaml").read_text(encoding="utf-8-sig")
         package = re.search(r"^name:\s*(\w+)", pubspec, re.M)
         common = [path for path in (self.path / "pubspec.yaml", self.path / "pubspec.lock") if path.is_file()]
@@ -42,7 +42,7 @@ class Flutter(Stack):
                             queue.append(self.path / "lib" / target.split("/", 1)[1])
                         elif ":" not in target and target.endswith(".dart"):
                             queue.append(Path(os.path.normpath(current.parent / target)))
-            result[suite] = digest(self.path, found | set(common))
+            result[suite] = manifest(self.path, found | set(common))
 
         return result
 

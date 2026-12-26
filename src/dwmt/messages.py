@@ -16,7 +16,8 @@ TABLE = {
     "help_affected": ("run what a change touched (by imports for pytest, everything for other stacks)",
                       "задетое правкой (для pytest по графу import, для остальных всё)"),
     "help_who": ("name of the terminal or worker asking", "кто просит: имя терминала или работника"),
-    "help_again": ("reason to rerun a flaky result on the same inputs", "причина повтора мигающего теста"),
+    "help_again": ("reason to run again, ignoring the cache (a red result at most twice on the same inputs)",
+                   "причина прогнать заново мимо кэша (красное не больше двух раз на одни входы)"),
     "help_root": ("project root, detected from the current folder by default", "корень проекта, по умолчанию по текущей папке"),
     "help_wait": ("seconds to wait in the queue before giving up", "сколько секунд ждать очереди"),
 
@@ -70,11 +71,14 @@ TABLE = {
     "unity_call": ("unity {args}: {error}", "unity {args}: {error}"),
     "unity_answer": ("unity {args}: exit code {code}, answer: {answer}", "unity {args}: код {code}, ответ: {answer}"),
     "play_missing": ("editor.status returned no playMode: {status}", "editor.status не вернул playMode: {status}"),
-    "play_ours": ("Play Mode: our own run without a leader is finishing", "Play Mode: доигрывает наш прогон, оставшийся без ведущего"),
+    "play_ours": ("Play Mode: looks like our own run without a leader, waiting and not touching it",
+                  "Play Mode: похоже, доигрывает наш прогон без ведущего, жду и не трогаю"),
     "play_foreign": ("Play Mode was not started by dwmt (someone is playing?), waiting and not touching it",
                      "Play Mode запущен не нами (кто-то играет?), жду и не трогаю"),
-    "play_abandoned": ("our abandoned run is older than {limit} s, cancelling it",
-                       "наш брошенный прогон висит дольше {limit} с, отменяю"),
+    "play_abandoned": ("Play Mode looks like an abandoned dwmt run older than {limit} s, but that cannot be proven, "
+                       "so dwmt does not stop it; stop Play Mode yourself",
+                       "Play Mode похож на брошенный прогон dwmt старше {limit} с, но доказать это нельзя, "
+                       "поэтому dwmt его не гасит; выйди из Play Mode сам"),
     "editor_not_ready": ("editor is not ready: {errors}", "редактор не готов: {errors}"),
     "editor_compiling": ("the editor is compiling", "редактор компилирует"),
     "recompile_retry": ("rebuild {attempt}: {answer}", "пересборка {attempt}: {answer}"),
@@ -118,11 +122,44 @@ TABLE = {
                       "менять нечего: все наборы зелёные на этих входах"),
     "not_selected": ("not run, nothing they import has changed since their last green run ({count}): {suites}",
                      "не запускались, в их импортах ничего не менялось с прошлого зелёного прогона ({count}): {suites}"),
-    "inputs_moved": ("{suite}: files changed during the run, result not remembered",
-                     "{suite}: файлы изменились во время прогона, результат не запомнен"),
+    "inputs_moved": ("files changed during the run again ({files}), result not remembered and not trusted",
+                     "файлы снова изменились во время прогона ({files}), результат не запомнен и ему нельзя верить"),
+    "inputs_retry": ("files changed during the run ({files}), running once more",
+                     "файлы изменились во время прогона ({files}), гоняю ещё раз"),
+    "state_broken": ("warning: {path} is broken ({error}), moved to {aside}",
+                     "внимание: {path} повреждён ({error}), отложен в {aside}"),
+    "line_broken": ("warning: {path} line {number} is broken and skipped: {error}",
+                    "внимание: {path}, строка {number} повреждена и пропущена: {error}"),
+    "lock_empty": ("removed an empty abandoned lock: {path}", "снят пустой брошенный замок: {path}"),
+    "no_tests": ("no tests found in {root}, this is not a pass", "в {root} не найдено ни одного теста, это не успех"),
+    "stack_empty": ("warning: no tests found for {stack} in {path}", "внимание: для {stack} в {path} тестов не найдено"),
+    "affected_all": ("running everything: {reason}", "гоняю всё: {reason}"),
+    "doubt_environment": ("environment changed ({name})", "изменилось окружение ({name})"),
+    "doubt_data": ("a non-python file or conftest changed ({name})", "изменился не-py файл или conftest ({name})"),
+    "doubt_deleted": ("a file was deleted ({name})", "удалён файл ({name})"),
+    "doubt_dynamic": ("dynamic import or plugin reachable from {name}", "динамический импорт или плагин достижим из {name}"),
+    "doubt_unknown": ("no test imports the changed file ({name})", "изменённый файл не импортирует ни один тест ({name})"),
+    "bloated_unchecked": ("editor is bloated (code reload {seconds} s) but it could not be checked, not restarting; "
+                          "save your work and restart it yourself: {error}",
+                          "редактор раздулся (перезагрузка кода {seconds} с), но проверить его не вышло, не перезапускаю; "
+                          "сохрани работу и перезапусти сам: {error}"),
+    "bloated_playing": ("editor is bloated (code reload {seconds} s) but it is in Play Mode, not restarting",
+                        "редактор раздулся (перезагрузка кода {seconds} с), но в нём Play Mode, не перезапускаю"),
+    "config_json": ("{path}: line {line}, column {column}: {error}", "{path}: строка {line}, колонка {column}: {error}"),
+    "config_field": ("{path}: field {field} must be {wanted}, got {got!r}",
+                     "{path}: поле {field} должно быть {wanted}, получено {got!r}"),
+    "help_limits": ("The cache sees only files inside the project, the Python packages installed and the variables PYTHON*, "
+                    "PYTEST* and those listed in \"env\" of dwmt.json. A dependency outside the project or any other variable "
+                    "is invisible to it: use --again, which always bypasses a cached result.",
+                    "Кэш видит только файлы проекта, установленные пакеты Python и переменные PYTHON*, PYTEST* и перечисленные "
+                    "в \"env\" файла dwmt.json. Зависимость вне проекта и прочие переменные он увидеть не может: "
+                    "используй --again, он всегда обходит кэш."),
     "build_failed": ("build failed, {count} error(s):", "не собралось, ошибок {count}:"),
     "infra": ("infrastructure failure: {error}", "сбой инфраструктуры: {error}"),
-    "crashed": ("dwmt crashed in the leader:\n{trace}", "dwmt упал у ведущего:\n{trace}"),
+    "crashed": ("unexpected {kind}: {error} (path {path}); check that the path is readable and not held by another program, "
+                "DWMT_DEBUG=1 prints the traceback",
+                "непредвиденная {kind}: {error} (путь {path}); проверь, что путь читается и не занят другой программой, "
+                "DWMT_DEBUG=1 покажет трейсбек"),
 
     "stats_head": ("last {hours} h: {requests} request(s), {runs} run(s), merged {merged}",
                    "за {hours} ч: заявок {requests}, прогонов {runs}, склеено {merged}"),

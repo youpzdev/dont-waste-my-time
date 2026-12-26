@@ -6,6 +6,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from dwmt.errors import Infra
@@ -61,6 +62,19 @@ def process_started(pid):
         return 0
 
     return int(hashlib.sha256(line.split(None, 1)[1].encode()).hexdigest()[:12], 16)
+
+
+def started_at(pid):
+    if WINDOWS:
+        return windows_started(pid) / 10_000_000 - 11644473600
+    if sys.platform.startswith("linux"):
+        boot = next(line for line in Path("/proc/stat").read_text(encoding="utf-8").splitlines() if line.startswith("btime "))
+
+        return int(boot.split()[1]) + process_started(pid) / os.sysconf("SC_CLK_TCK")
+    result = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, check=True,
+                            env=dict(os.environ, LC_ALL="C"))
+
+    return time.mktime(time.strptime(result.stdout.strip()))
 
 
 def windows_started(pid):

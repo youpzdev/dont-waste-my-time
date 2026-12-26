@@ -20,6 +20,9 @@ class Stack:
         self.options = options
         self.limit = options.get("limit", self.limit)
         self.min_free_mb = options.get("min_free_mb", self.min_free_mb)
+        self.root = path
+        self.exclude = ()
+        self.env = []
 
     def suites(self):
         raise NotImplementedError
@@ -35,8 +38,11 @@ class Stack:
 
         return None
 
-    def hashes(self, suites):
+    def manifests(self, suites):
         raise NotImplementedError
+
+    def forget(self):
+        pass
 
     def build(self, waiter):
         pass

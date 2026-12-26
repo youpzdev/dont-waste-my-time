@@ -4,48 +4,87 @@ import time
 
 from dwmt import system
 from dwmt.errors import Expired, Infra
-from dwmt.files import remove, write_atomic
+from dwmt.files import patient, remove, write_atomic
 from dwmt.messages import t
 from dwmt.output import screen
 
 POLL = 0.2
 SAY_EVERY = 60
 SLOTS = 2
+EMPTY_GRACE = 5
+REUSE_MARGIN = 2
 
 
 def read_lock(path):
     try:
-        return path.read_text(encoding="utf-8").strip()
-    except (FileNotFoundError, PermissionError):
+        return patient(lambda: path.read_text(encoding="utf-8", errors="replace")).strip()
+    except FileNotFoundError:
         return ""
 
 
 def owner_of(path):
-    holder = read_lock(path).split(" ", 1)
+    try:
+        parts = read_lock(path).split()
+    except PermissionError:
+        parts = []
+    if parts and parts[-1].startswith("@"):
+        parts.pop()
 
-    return holder[-1] if holder[0] else t("lock_neighbour")
+    return " ".join(parts[1:]) or t("lock_neighbour")
+
+
+def alive(path, holder):
+    parts = holder.split()
+    if not parts[0].isdigit():
+        raise Infra(t("lock_format", path=path, holder=holder))
+    born = system.process_started(int(parts[0]))
+    if not born:
+        return False
+    if parts[-1].startswith("@"):
+        return parts[-1] == f"@{born}"
+
+    return system.started_at(int(parts[0])) <= path.stat().st_mtime + REUSE_MARGIN
+
+
+def create(path, text):
+    temp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    temp.write_text(text, encoding="utf-8")
+    try:
+        try:
+            os.link(temp, path)
+        except (FileExistsError, PermissionError):
+            return False
+        except OSError:
+            try:
+                with path.open("x", encoding="utf-8") as stream:
+                    stream.write(text)
+            except FileExistsError:
+                return False
+    finally:
+        remove(temp)
+
+    return True
 
 
 def try_lock(path, owner):
     path.parent.mkdir(parents=True, exist_ok=True)
     with system.mutex(path):
-        holder = read_lock(path)
-        if holder:
-            pid = holder.split()[0]
-            if not pid.isdigit():
-                raise Infra(t("lock_format", path=path, holder=holder))
-            if system.process_started(int(pid)) or read_lock(path) != holder:
-                return False
-            screen.say(t("lock_stale", holder=holder))
-            remove(path)
         try:
-            handle = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except (FileExistsError, PermissionError):
+            holder = read_lock(path)
+            if holder:
+                if alive(path, holder) or read_lock(path) != holder:
+                    return False
+                screen.say(t("lock_stale", holder=holder))
+                remove(path)
+            elif path.exists():
+                if time.time() - path.stat().st_mtime < EMPTY_GRACE:
+                    return False
+                screen.say(t("lock_empty", path=path))
+                remove(path)
+        except (PermissionError, FileNotFoundError):
             return False
-        os.write(handle, f"{os.getpid()} {owner}".encode())
-        os.close(handle)
 
-    return True
+        return create(path, f"{os.getpid()} {owner} @{system.process_started(os.getpid())}")
 
 
 def unlock(path):

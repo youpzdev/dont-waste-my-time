@@ -1,14 +1,14 @@
 import json
 
+from dwmt.files import append_lines, read_lines
+
 CAUSES = ("play", "lock", "slot", "editor")
 
 
 def append(project, spans):
     if not spans:
         return
-    project.blocked.parent.mkdir(parents=True, exist_ok=True)
-    with project.blocked.open("a", encoding="utf-8", newline="\n") as stream:
-        stream.write("".join(json.dumps(span) + "\n" for span in spans))
+    append_lines(project.blocked, [json.dumps(span) for span in spans])
 
 
 def union(spans):
@@ -27,9 +27,7 @@ def seconds(spans):
 
 
 def attribute(project, since, started, until):
-    known = []
-    if project.blocked.is_file():
-        known = [json.loads(line) for line in project.blocked.read_text(encoding="utf-8").splitlines()]
+    known = [span for span in read_lines(project.blocked) if isinstance(span, list) and len(span) == 3]
     result = {}
     for cause, start, end in known:
         if end > since and start < until:

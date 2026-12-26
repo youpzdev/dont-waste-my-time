@@ -2,15 +2,14 @@ import json
 import time
 
 from dwmt.blocked import CAUSES, seconds
+from dwmt.files import append_lines, read_lines
 from dwmt.messages import t
 
 WIDTH = 30
 
 
 def journal(project, **entry):
-    project.journal.parent.mkdir(parents=True, exist_ok=True)
-    with project.journal.open("a", encoding="utf-8", newline="\n") as stream:
-        stream.write(json.dumps(dict(entry, time=time.time()), ensure_ascii=False) + "\n")
+    append_lines(project.journal, [json.dumps(dict(entry, time=time.time()), ensure_ascii=False)])
 
 
 def summary(entries):
@@ -40,9 +39,7 @@ def bar(value, top):
 
 
 def report(project, hours):
-    entries = []
-    if project.journal.is_file():
-        entries = [json.loads(line) for line in project.journal.read_text(encoding="utf-8").splitlines()]
+    entries = [entry for entry in read_lines(project.journal) if isinstance(entry, dict) and "time" in entry]
     entries = [entry for entry in entries if entry["time"] >= time.time() - hours * 3600]
     spent, saved, counts = summary(entries)
     print(t("stats_head", hours=f"{hours:g}", requests=counts["requests"], runs=counts["runs"],

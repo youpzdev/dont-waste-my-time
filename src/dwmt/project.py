@@ -1,10 +1,11 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from dwmt import system
 from dwmt.errors import Infra
-from dwmt.files import JUNK
+from dwmt.files import JUNK, fingerprint
 from dwmt.messages import t
 from dwmt.stacks.flutter import Flutter
 from dwmt.stacks.pytest import Pytest
@@ -12,7 +13,10 @@ from dwmt.stacks.unity import Unity
 
 STACKS = {"unity": Unity, "flutter": Flutter, "pytest": Pytest}
 CONFIGS = ("dwmt.json", "tools/check.json")
-FIELDS = {"stack", "path", "limit", "min_free_mb", "concurrency", "content", "tests"}
+FIELDS = {"stack", "path", "limit", "min_free_mb", "concurrency", "content", "tests", "env", "lock"}
+NUMBERS = ("limit", "min_free_mb", "concurrency")
+TEXTS = ("stack", "path", "tests", "lock")
+LISTS = ("content", "env")
 
 
 def folders(root, depth):
@@ -51,9 +55,34 @@ def read_config(root):
     for name in CONFIGS:
         path = root / name
         if path.is_file():
-            return path, json.loads(path.read_text(encoding="utf-8-sig"))
+            try:
+                config = json.loads(path.read_text(encoding="utf-8-sig"))
+            except json.JSONDecodeError as error:
+                raise Infra(t("config_json", path=path, line=error.lineno, column=error.colno, error=error.msg))
+            check_config(path, config)
+            return path, config
 
     return None, {}
+
+
+def check_config(path, config):
+    entries = config
+    if isinstance(config, dict):
+        entries = [config, *config["stacks"]] if isinstance(config.get("stacks"), list) else [config]
+        if "stacks" in config and not isinstance(config["stacks"], list):
+            raise Infra(t("config_field", path=path, field="stacks", wanted="list", got=config["stacks"]))
+    if not isinstance(entries, list):
+        raise Infra(t("config_field", path=path, field="(root)", wanted="object or list", got=config))
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise Infra(t("config_field", path=path, field="stacks", wanted="object", got=entry))
+        for names, wanted, good in ((NUMBERS, "number", lambda value: type(value) in (int, float)),
+                                    (TEXTS, "string", lambda value: isinstance(value, str)),
+                                    (LISTS, "list of strings", lambda value: isinstance(value, list)
+                                     and all(isinstance(item, str) for item in value))):
+            for name in names:
+                if name in entry and not good(entry[name]):
+                    raise Infra(t("config_field", path=path, field=name, wanted=wanted, got=entry[name]))
 
 
 def find_stacks(root, path, config):
@@ -93,7 +122,11 @@ class Project:
         self.status = self.state / "status.json"
         self.blocked = self.state / "blocked.jsonl"
         self.lock = self.lock_path(config)
+        shared = config.get("env", []) if isinstance(config, dict) else []
         for stack in self.stacks:
+            stack.root = root
+            stack.exclude = (system.home(), self.lock)
+            stack.env = sorted({*shared, *stack.options.get("env", [])})
             if isinstance(stack, Unity):
                 stack.state = self.state
                 stack.marker = self.state / "ours.json"
@@ -123,12 +156,26 @@ class Project:
     def tree(self):
         return "".join(stack.stamp() for stack in self.stacks)
 
-    def hashes(self, jobs):
+    def forget(self):
+        for stack in self.stacks:
+            stack.forget()
+
+    def environment(self):
+        names = {name for stack in self.stacks if stack.name == "pytest" for name in stack.variables()}
+        if not any(stack.name == "pytest" for stack in self.stacks):
+            return ""
+
+        return fingerprint({name: os.environ.get(name, "") for name in names | {"VIRTUAL_ENV"}})
+
+    def manifests(self, jobs):
         result = {}
         for index, stack in enumerate(self.stacks):
             suites = {suite for found, suite, part in jobs if found == index}
             if suites:
-                hashes = stack.hashes(suites)
-                result.update({job: hashes[job[1]] for job in jobs if job[0] == index})
+                found = stack.manifests(suites)
+                result.update({job: found[job[1]] for job in jobs if job[0] == index})
 
         return result
+
+    def hashes(self, jobs):
+        return {job: fingerprint(found) for job, found in self.manifests(jobs).items()}

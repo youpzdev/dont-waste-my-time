@@ -3,11 +3,17 @@ import sys
 from pathlib import Path
 
 from dwmt import doctor, stats
-from dwmt.errors import Expired, Infra
+from dwmt.errors import BuildFailed, Expired, Infra, describe_crash
 from dwmt.messages import t
 from dwmt.output import screen
 from dwmt.project import Project, find_root
 from dwmt.queue import script, submit
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(3, f"{self.prog}: {message}\n")
 
 
 def parse(argv):
@@ -18,9 +24,9 @@ def parse(argv):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--root", help=t("help_root"))
     common.add_argument("--wait", type=int, default=3000, help=t("help_wait"))
-    parser = argparse.ArgumentParser(prog="dwmt", description=t("description"))
+    parser = Parser(prog="dwmt", description=t("description"), epilog=t("help_limits"))
     kinds = parser.add_subparsers(dest="kind", required=True)
-    draft = kinds.add_parser("draft", parents=[common], help=t("help_draft"))
+    draft = kinds.add_parser("draft", parents=[common], help=t("help_draft"), epilog=t("help_limits"))
     draft.add_argument("who", help=t("help_who"))
     draft.add_argument("filters", nargs="*")
     draft.add_argument("--again", help=t("help_again"))
@@ -56,4 +62,10 @@ def main(argv=None):
                       getattr(options, "again", None), options.wait)
     except (Infra, Expired) as error:
         screen.say(f"dwmt: {error}")
+        return 3
+    except BuildFailed as error:
+        screen.say("\n".join([t("build_failed", count=len(error.errors)), *error.errors]))
+        return 2
+    except Exception as error:
+        screen.say(f"dwmt: {describe_crash(error)}")
         return 3

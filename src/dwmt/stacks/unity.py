@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 from dwmt.errors import BuildFailed, Infra
-from dwmt.files import digest, read_json, walk, write_atomic
+from dwmt.files import inputs, load_state, manifest, read_json, remove, walk, write_atomic
 from dwmt.messages import t
 from dwmt.output import screen
 from dwmt.stacks.base import Stack, case
@@ -19,13 +19,17 @@ from dwmt.stacks.base import Stack, case
 SLOW_RELOAD = 12
 LOST_EVERY = 15
 MODES = ("EditMode", "PlayMode")
+ATTRIBUTE = (r"\[(?:[^\[\]\n]*?,\s*)?(?:[\w.]+\.)?(?:UnityTest|TestCaseSource|TestCase|Theory|Test)"
+             r"(?:Attribute)?\s*[\](,]")
 TRANSIENT = ("timed out", "unreachable", "refused", "reload", "not connected")
-UNSAVED = ("var n = 0; for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) "
+UNSAVED = ("if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return \"playing\"; "
+           "var n = 0; for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) "
            "if (UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty) n++; "
            "if (UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage() != null) n++; "
-           "foreach (var o in UnityEngine.Resources.FindObjectsOfTypeAll<UnityEngine.ScriptableObject>()) "
-           "if (UnityEditor.EditorUtility.IsPersistent(o) && UnityEditor.EditorUtility.IsDirty(o) "
-           "&& UnityEditor.AssetDatabase.GetAssetPath(o).StartsWith(\"Assets/\")) n++; return n;")
+           "foreach (var o in UnityEngine.Resources.FindObjectsOfTypeAll<UnityEngine.Object>()) "
+           "if (UnityEditor.EditorUtility.IsPersistent(o) && UnityEditor.EditorUtility.IsDirty(o)) { "
+           "var p = UnityEditor.AssetDatabase.GetAssetPath(o); if (p.StartsWith(\"Assets/\") "
+           "|| p.StartsWith(\"Packages/\") || p.StartsWith(\"ProjectSettings/\")) n++; } return n.ToString();")
 START = """if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode) return "playing";
 if (UnityEditor.EditorApplication.isCompiling) return "compiling";
 for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
@@ -88,9 +92,6 @@ class Unity(Stack):
         self.state = None
         self.marker = None
 
-    def files(self, root):
-        return [item for item in root.rglob("*") if item.is_file() and not item.name.startswith("InitTestScene")]
-
     def mode(self, path):
         if any(part in ("EditMode", "Editor") for part in path.relative_to(self.path).parts):
             return "EditMode"
@@ -100,7 +101,7 @@ class Unity(Stack):
     def test_files(self):
         found = {}
         for path in sorted(self.tests.rglob("*.cs")):
-            if re.search(r"\[(?:Unity)?Test(?:Case|CaseSource)?\b", path.read_text(encoding="utf-8-sig")):
+            if re.search(ATTRIBUTE, path.read_text(encoding="utf-8-sig")):
                 found[f"{self.mode(path)}/{path.stem}"] = path
 
         return found
@@ -119,35 +120,21 @@ class Unity(Stack):
 
         return None
 
-    def hashes(self, suites):
-        sources = {path: path.read_text(encoding="utf-8-sig") for path in self.files(self.assets) if path.suffix == ".cs"}
-        words = {path: set(re.findall(r"\w+", text)) for path, text in sources.items()}
-        owners = {}
-        for path, text in sources.items():
-            for name in re.findall(r"\b(?:class|struct|interface|enum)\s+(\w+)", text):
-                owners.setdefault(name, set()).add(path)
-        content = []
-        for folder in self.options.get("content", []):
-            content += [path for path in self.files(self.path / folder) if path.suffix not in (".cs", ".asmdef")]
-        separate = set(content)
-        common = [path for path in self.files(self.assets) if path.suffix != ".cs" and path not in separate]
-        common += self.files(self.path / "ProjectSettings") + self.files(self.path / "Packages")
-        total = digest(self.path, common)
-        tests = self.test_files()
-        result = {}
-        for suite in suites:
-            found, queue = set(), [tests[suite]]
-            while queue:
-                current = queue.pop()
-                if current in found:
-                    continue
-                found.add(current)
-                queue += [owner for word in words[current] for owner in owners.get(word, ())]
-            if any('"Assets/' in sources[item] for item in found):
-                found.update(content)
-            result[suite] = total + digest(self.path, found)
+    def local_packages(self):
+        listing = self.path / "Packages" / "manifest.json"
+        if not listing.is_file():
+            return []
+        found = re.findall(r'"file:([^"]+)"', listing.read_text(encoding="utf-8-sig"))
 
-        return result
+        return [(self.path / "Packages" / item).resolve() for item in found]
+
+    def manifests(self, suites):
+        folders = [self.assets, self.path / "ProjectSettings", self.path / "Packages", *self.local_packages()]
+        folders += [self.path / folder for folder in self.options.get("content", [])]
+        files = {path for folder in folders for path in inputs(folder, self.exclude)}
+        found = manifest(self.path, files)
+
+        return {suite: found for suite in suites}
 
     def stamp(self):
         total = hashlib.sha256()
@@ -200,7 +187,7 @@ class Unity(Stack):
         return found["playmode"]
 
     def our_run_in_flight(self):
-        marker = read_json(self.marker)
+        marker = load_state(self.marker)
         try:
             request = read_json(self.path / "Temp" / "pipeline_test_request.json")
         except json.JSONDecodeError:
@@ -215,9 +202,7 @@ class Unity(Stack):
             if self.our_run_in_flight():
                 if time.time() - seen > self.limit:
                     screen.say(t("play_abandoned", limit=self.limit))
-                    self.command("test", "cancel")
-                    self.command("editor.playmode", "stop")
-                    self.marker.unlink(missing_ok=True)
+                    seen = float("inf")
                 waiter.wait(t("play_ours"), "editor")
             else:
                 waiter.wait(t("play_foreign"), "play")
@@ -225,7 +210,7 @@ class Unity(Stack):
     def build(self, waiter):
         built = self.state / f"built-{hashlib.sha256(str(self.path).encode()).hexdigest()[:8]}.json"
         stamp = self.stamp()
-        last = read_json(built)
+        last = load_state(built)
         self.skipped_build = bool(last) and last["stamp"] == stamp
         if self.skipped_build:
             screen.say(t("rebuild_skipped"))
@@ -288,9 +273,17 @@ class Unity(Stack):
         seconds = self.reload_seconds()
         if seconds is None or seconds < SLOW_RELOAD:
             return
-        self.guard(waiter)
-        unsaved = self.command("eval", UNSAVED)
-        if str(unsaved) != "0":
+        try:
+            self.guard(waiter)
+            unsaved = str(self.command("eval", UNSAVED))
+            mode = self.play_mode()
+        except Infra as error:
+            screen.say(t("bloated_unchecked", seconds=f"{seconds:.0f}", error=error))
+            return
+        if unsaved == "playing" or mode != "stopped":
+            screen.say(t("bloated_playing", seconds=f"{seconds:.0f}"))
+            return
+        if unsaved != "0":
             screen.say(t("bloated_unsaved", seconds=f"{seconds:.0f}", unsaved=unsaved))
             return
         screen.say(t("bloated_restart", seconds=f"{seconds:.0f}"))
@@ -382,10 +375,10 @@ class Unity(Stack):
                     look = time.time() + LOST_EVERY
                     idle = idle + 1 if self.play_mode() == "stopped" else 0
                     if idle == 3:
-                        self.marker.unlink(missing_ok=True)
+                        remove(self.marker)
                         raise Infra(t("run_lost", mode=mode, name=name, run=run, seconds=3 * LOST_EVERY))
                 continue
-            self.marker.unlink(missing_ok=True)
+            remove(self.marker)
             if state["status"] == "error":
                 raise Infra(t("runner_error", mode=mode, name=name, message=state.get("message")))
             cases = [case(item["fullName"], item["status"], item.get("message") or "", item["duration"])

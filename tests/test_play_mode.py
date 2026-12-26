@@ -1,0 +1,57 @@
+import json
+
+from apps import put
+
+
+def abandoned(box):
+    box.run("draft", "w", "ATests")
+    (box.state() / "ours.json").write_text(json.dumps({"run": "killed"}), encoding="utf-8")
+    (box.root / "unity" / "Temp" / "pipeline_test_request.json").write_text(json.dumps({"id": "killed"}), encoding="utf-8")
+    (box.root / "unity" / "Assets" / "InitTestScene1.unity").write_text("", encoding="utf-8")
+    box.set(playMode="playing")
+
+
+def test_play_mode_after_a_killed_run_is_never_stopped(box):
+    put(box.root, "dwmt.json", json.dumps({"stack": "unity", "path": "unity", "limit": 4}))
+    abandoned(box)
+    code, out = box.run("draft", "w", "BTests", "--wait", "9")
+    assert code == 3 and "stop Play Mode yourself" in out, out
+    assert [line for line in box.log() if "playmode stop" in line or "cancel" in line] == [], out
+
+
+def bloated(box):
+    (box.path / "unity.log").write_text("Domain Reload Profiling: 44000ms\n", encoding="utf-8")
+
+
+def test_play_pressed_before_restart_is_respected(box):
+    bloated(box)
+    box.set(delays={"cli": 1})
+    process = box.start("draft", "w", "ATests")
+    box.until(lambda: box.log("unsaved"), "unsaved check")
+    box.set(playMode="playing")
+    box.until(lambda: "it is in Play Mode, not restarting" in box.output() or box.log("window"), "restart decision")
+    process.kill()
+    assert box.log("window") == [], f"editor was closed during Play Mode: {box.log()}"
+
+
+def test_unreadable_unsaved_state_is_not_restarted(box):
+    bloated(box)
+    box.set(unsaved="boom")
+    code, out = box.run("draft", "w", "ATests")
+    assert box.log("window") == [] and "unsaved objects: boom" in out, out
+
+
+def test_unsaved_check_looks_at_every_dirty_asset():
+    from dwmt.stacks.unity import UNSAVED
+
+    assert "FindObjectsOfTypeAll<UnityEngine.Object>" in UNSAVED and "PipelineTestRunner" not in UNSAVED
+
+
+def test_edit_during_recompile_is_not_cached_as_tested(box):
+    box.set(delays={"recompile": 3})
+    process = box.start("draft", "w", "ATests")
+    box.until(lambda: box.log("recompile"), "recompile")
+    (box.root / "unity" / "Assets" / "Scripts" / "A.cs").write_text("class ThingA { int changed; }\n", encoding="utf-8")
+    code, out = box.finish(process)
+    assert code == 0 and "running once more" in out and "Assets/Scripts/A.cs" in out, out
+    assert (len(box.runs()), len(box.log("recompile"))) == (2, 2), box.log()
