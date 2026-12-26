@@ -1,355 +1,349 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 896" width="800" height="896" role="img" aria-label="Model benchmark: five agents on their own take 276.7 seconds and 10 Play Mode entries, through dwmt 94.4 seconds and 1 entry">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Model benchmark: five agents on their own take 276.7 seconds and 10 Play Mode entries, through dwmt 94.4 seconds and 1 entry">
 <style>
 .cover, .step { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
 .cover { opacity: 1; }
-.ca { animation: ca 14.5s linear infinite; }
-@keyframes ca { 0% { transform: translateY(0); } 75.86% { transform: translateY(560.0px); } 75.87%, 100% { transform: translateY(562px); } }
-.na0 { animation: na0 14.5s step-end infinite; }
-@keyframes na0 { 0% { opacity: 1; } 1.097%, 100% { opacity: 0; } }
-.na1 { animation: na1 14.5s step-end infinite; }
-@keyframes na1 { 0% { opacity: 0; } 1.097% { opacity: 1; } 2.194%, 100% { opacity: 0; } }
-.na2 { animation: na2 14.5s step-end infinite; }
-@keyframes na2 { 0% { opacity: 0; } 2.194% { opacity: 1; } 3.290%, 100% { opacity: 0; } }
-.na3 { animation: na3 14.5s step-end infinite; }
-@keyframes na3 { 0% { opacity: 0; } 3.290% { opacity: 1; } 4.387%, 100% { opacity: 0; } }
-.na4 { animation: na4 14.5s step-end infinite; }
-@keyframes na4 { 0% { opacity: 0; } 4.387% { opacity: 1; } 5.484%, 100% { opacity: 0; } }
-.na5 { animation: na5 14.5s step-end infinite; }
-@keyframes na5 { 0% { opacity: 0; } 5.484% { opacity: 1; } 6.581%, 100% { opacity: 0; } }
-.na6 { animation: na6 14.5s step-end infinite; }
-@keyframes na6 { 0% { opacity: 0; } 6.581% { opacity: 1; } 7.677%, 100% { opacity: 0; } }
-.na7 { animation: na7 14.5s step-end infinite; }
-@keyframes na7 { 0% { opacity: 0; } 7.677% { opacity: 1; } 8.774%, 100% { opacity: 0; } }
-.na8 { animation: na8 14.5s step-end infinite; }
-@keyframes na8 { 0% { opacity: 0; } 8.774% { opacity: 1; } 9.871%, 100% { opacity: 0; } }
-.na9 { animation: na9 14.5s step-end infinite; }
-@keyframes na9 { 0% { opacity: 0; } 9.871% { opacity: 1; } 10.968%, 100% { opacity: 0; } }
-.na10 { animation: na10 14.5s step-end infinite; }
-@keyframes na10 { 0% { opacity: 0; } 10.968% { opacity: 1; } 12.064%, 100% { opacity: 0; } }
-.na11 { animation: na11 14.5s step-end infinite; }
-@keyframes na11 { 0% { opacity: 0; } 12.064% { opacity: 1; } 13.161%, 100% { opacity: 0; } }
-.na12 { animation: na12 14.5s step-end infinite; }
-@keyframes na12 { 0% { opacity: 0; } 13.161% { opacity: 1; } 14.258%, 100% { opacity: 0; } }
-.na13 { animation: na13 14.5s step-end infinite; }
-@keyframes na13 { 0% { opacity: 0; } 14.258% { opacity: 1; } 15.355%, 100% { opacity: 0; } }
-.na14 { animation: na14 14.5s step-end infinite; }
-@keyframes na14 { 0% { opacity: 0; } 15.355% { opacity: 1; } 16.451%, 100% { opacity: 0; } }
-.na15 { animation: na15 14.5s step-end infinite; }
-@keyframes na15 { 0% { opacity: 0; } 16.451% { opacity: 1; } 17.548%, 100% { opacity: 0; } }
-.na16 { animation: na16 14.5s step-end infinite; }
-@keyframes na16 { 0% { opacity: 0; } 17.548% { opacity: 1; } 18.645%, 100% { opacity: 0; } }
-.na17 { animation: na17 14.5s step-end infinite; }
-@keyframes na17 { 0% { opacity: 0; } 18.645% { opacity: 1; } 19.742%, 100% { opacity: 0; } }
-.na18 { animation: na18 14.5s step-end infinite; }
-@keyframes na18 { 0% { opacity: 0; } 19.742% { opacity: 1; } 20.838%, 100% { opacity: 0; } }
-.na19 { animation: na19 14.5s step-end infinite; }
-@keyframes na19 { 0% { opacity: 0; } 20.838% { opacity: 1; } 21.935%, 100% { opacity: 0; } }
-.na20 { animation: na20 14.5s step-end infinite; }
-@keyframes na20 { 0% { opacity: 0; } 21.935% { opacity: 1; } 23.032%, 100% { opacity: 0; } }
-.na21 { animation: na21 14.5s step-end infinite; }
-@keyframes na21 { 0% { opacity: 0; } 23.032% { opacity: 1; } 24.129%, 100% { opacity: 0; } }
-.na22 { animation: na22 14.5s step-end infinite; }
-@keyframes na22 { 0% { opacity: 0; } 24.129% { opacity: 1; } 25.226%, 100% { opacity: 0; } }
-.na23 { animation: na23 14.5s step-end infinite; }
-@keyframes na23 { 0% { opacity: 0; } 25.226% { opacity: 1; } 26.322%, 100% { opacity: 0; } }
-.na24 { animation: na24 14.5s step-end infinite; }
-@keyframes na24 { 0% { opacity: 0; } 26.322% { opacity: 1; } 27.419%, 100% { opacity: 0; } }
-.na25 { animation: na25 14.5s step-end infinite; }
-@keyframes na25 { 0% { opacity: 0; } 27.419% { opacity: 1; } 28.516%, 100% { opacity: 0; } }
-.na26 { animation: na26 14.5s step-end infinite; }
-@keyframes na26 { 0% { opacity: 0; } 28.516% { opacity: 1; } 29.613%, 100% { opacity: 0; } }
-.na27 { animation: na27 14.5s step-end infinite; }
-@keyframes na27 { 0% { opacity: 0; } 29.613% { opacity: 1; } 30.709%, 100% { opacity: 0; } }
-.na28 { animation: na28 14.5s step-end infinite; }
-@keyframes na28 { 0% { opacity: 0; } 30.709% { opacity: 1; } 31.806%, 100% { opacity: 0; } }
-.na29 { animation: na29 14.5s step-end infinite; }
-@keyframes na29 { 0% { opacity: 0; } 31.806% { opacity: 1; } 32.903%, 100% { opacity: 0; } }
-.na30 { animation: na30 14.5s step-end infinite; }
-@keyframes na30 { 0% { opacity: 0; } 32.903% { opacity: 1; } 34.000%, 100% { opacity: 0; } }
-.na31 { animation: na31 14.5s step-end infinite; }
-@keyframes na31 { 0% { opacity: 0; } 34.000% { opacity: 1; } 35.096%, 100% { opacity: 0; } }
-.na32 { animation: na32 14.5s step-end infinite; }
-@keyframes na32 { 0% { opacity: 0; } 35.096% { opacity: 1; } 36.193%, 100% { opacity: 0; } }
-.na33 { animation: na33 14.5s step-end infinite; }
-@keyframes na33 { 0% { opacity: 0; } 36.193% { opacity: 1; } 37.290%, 100% { opacity: 0; } }
-.na34 { animation: na34 14.5s step-end infinite; }
-@keyframes na34 { 0% { opacity: 0; } 37.290% { opacity: 1; } 38.387%, 100% { opacity: 0; } }
-.na35 { animation: na35 14.5s step-end infinite; }
-@keyframes na35 { 0% { opacity: 0; } 38.387% { opacity: 1; } 39.483%, 100% { opacity: 0; } }
-.na36 { animation: na36 14.5s step-end infinite; }
-@keyframes na36 { 0% { opacity: 0; } 39.483% { opacity: 1; } 40.580%, 100% { opacity: 0; } }
-.na37 { animation: na37 14.5s step-end infinite; }
-@keyframes na37 { 0% { opacity: 0; } 40.580% { opacity: 1; } 41.677%, 100% { opacity: 0; } }
-.na38 { animation: na38 14.5s step-end infinite; }
-@keyframes na38 { 0% { opacity: 0; } 41.677% { opacity: 1; } 42.774%, 100% { opacity: 0; } }
-.na39 { animation: na39 14.5s step-end infinite; }
-@keyframes na39 { 0% { opacity: 0; } 42.774% { opacity: 1; } 43.870%, 100% { opacity: 0; } }
-.na40 { animation: na40 14.5s step-end infinite; }
-@keyframes na40 { 0% { opacity: 0; } 43.870% { opacity: 1; } 44.967%, 100% { opacity: 0; } }
-.na41 { animation: na41 14.5s step-end infinite; }
-@keyframes na41 { 0% { opacity: 0; } 44.967% { opacity: 1; } 46.064%, 100% { opacity: 0; } }
-.na42 { animation: na42 14.5s step-end infinite; }
-@keyframes na42 { 0% { opacity: 0; } 46.064% { opacity: 1; } 47.161%, 100% { opacity: 0; } }
-.na43 { animation: na43 14.5s step-end infinite; }
-@keyframes na43 { 0% { opacity: 0; } 47.161% { opacity: 1; } 48.258%, 100% { opacity: 0; } }
-.na44 { animation: na44 14.5s step-end infinite; }
-@keyframes na44 { 0% { opacity: 0; } 48.258% { opacity: 1; } 49.354%, 100% { opacity: 0; } }
-.na45 { animation: na45 14.5s step-end infinite; }
-@keyframes na45 { 0% { opacity: 0; } 49.354% { opacity: 1; } 50.451%, 100% { opacity: 0; } }
-.na46 { animation: na46 14.5s step-end infinite; }
-@keyframes na46 { 0% { opacity: 0; } 50.451% { opacity: 1; } 51.548%, 100% { opacity: 0; } }
-.na47 { animation: na47 14.5s step-end infinite; }
-@keyframes na47 { 0% { opacity: 0; } 51.548% { opacity: 1; } 52.645%, 100% { opacity: 0; } }
-.na48 { animation: na48 14.5s step-end infinite; }
-@keyframes na48 { 0% { opacity: 0; } 52.645% { opacity: 1; } 53.741%, 100% { opacity: 0; } }
-.na49 { animation: na49 14.5s step-end infinite; }
-@keyframes na49 { 0% { opacity: 0; } 53.741% { opacity: 1; } 54.838%, 100% { opacity: 0; } }
-.na50 { animation: na50 14.5s step-end infinite; }
-@keyframes na50 { 0% { opacity: 0; } 54.838% { opacity: 1; } 55.935%, 100% { opacity: 0; } }
-.na51 { animation: na51 14.5s step-end infinite; }
-@keyframes na51 { 0% { opacity: 0; } 55.935% { opacity: 1; } 57.032%, 100% { opacity: 0; } }
-.na52 { animation: na52 14.5s step-end infinite; }
-@keyframes na52 { 0% { opacity: 0; } 57.032% { opacity: 1; } 58.128%, 100% { opacity: 0; } }
-.na53 { animation: na53 14.5s step-end infinite; }
-@keyframes na53 { 0% { opacity: 0; } 58.128% { opacity: 1; } 59.225%, 100% { opacity: 0; } }
-.na54 { animation: na54 14.5s step-end infinite; }
-@keyframes na54 { 0% { opacity: 0; } 59.225% { opacity: 1; } 60.322%, 100% { opacity: 0; } }
-.na55 { animation: na55 14.5s step-end infinite; }
-@keyframes na55 { 0% { opacity: 0; } 60.322% { opacity: 1; } 61.419%, 100% { opacity: 0; } }
-.na56 { animation: na56 14.5s step-end infinite; }
-@keyframes na56 { 0% { opacity: 0; } 61.419% { opacity: 1; } 62.515%, 100% { opacity: 0; } }
-.na57 { animation: na57 14.5s step-end infinite; }
-@keyframes na57 { 0% { opacity: 0; } 62.515% { opacity: 1; } 63.612%, 100% { opacity: 0; } }
-.na58 { animation: na58 14.5s step-end infinite; }
-@keyframes na58 { 0% { opacity: 0; } 63.612% { opacity: 1; } 64.709%, 100% { opacity: 0; } }
-.na59 { animation: na59 14.5s step-end infinite; }
-@keyframes na59 { 0% { opacity: 0; } 64.709% { opacity: 1; } 65.806%, 100% { opacity: 0; } }
-.na60 { animation: na60 14.5s step-end infinite; }
-@keyframes na60 { 0% { opacity: 0; } 65.806% { opacity: 1; } 66.902%, 100% { opacity: 0; } }
-.na61 { animation: na61 14.5s step-end infinite; }
-@keyframes na61 { 0% { opacity: 0; } 66.902% { opacity: 1; } 67.999%, 100% { opacity: 0; } }
-.na62 { animation: na62 14.5s step-end infinite; }
-@keyframes na62 { 0% { opacity: 0; } 67.999% { opacity: 1; } 69.096%, 100% { opacity: 0; } }
-.na63 { animation: na63 14.5s step-end infinite; }
-@keyframes na63 { 0% { opacity: 0; } 69.096% { opacity: 1; } 70.193%, 100% { opacity: 0; } }
-.na64 { animation: na64 14.5s step-end infinite; }
-@keyframes na64 { 0% { opacity: 0; } 70.193% { opacity: 1; } 71.289%, 100% { opacity: 0; } }
-.na65 { animation: na65 14.5s step-end infinite; }
-@keyframes na65 { 0% { opacity: 0; } 71.289% { opacity: 1; } 72.386%, 100% { opacity: 0; } }
-.na66 { animation: na66 14.5s step-end infinite; }
-@keyframes na66 { 0% { opacity: 0; } 72.386% { opacity: 1; } 73.483%, 100% { opacity: 0; } }
-.na67 { animation: na67 14.5s step-end infinite; }
-@keyframes na67 { 0% { opacity: 0; } 73.483% { opacity: 1; } 74.580%, 100% { opacity: 0; } }
-.na68 { animation: na68 14.5s step-end infinite; }
-@keyframes na68 { 0% { opacity: 0; } 74.580% { opacity: 1; } 75.677%, 100% { opacity: 0; } }
-.na69 { animation: na69 14.5s step-end infinite; }
-@keyframes na69 { 0% { opacity: 0; } 75.677% { opacity: 1; } 75.862%, 100% { opacity: 0; } }
-.na70 { animation: na70 14.5s step-end infinite; }
-@keyframes na70 { 0% { opacity: 0; } 75.862% { opacity: 1; } 100% { opacity: 1; } }
-.cb { animation: cb 14.5s linear infinite; }
-@keyframes cb { 0% { transform: translateY(0); } 25.88% { transform: translateY(191.1px); } 25.89%, 100% { transform: translateY(562px); } }
-.nb0 { animation: nb0 14.5s step-end infinite; }
-@keyframes nb0 { 0% { opacity: 1; } 1.097%, 100% { opacity: 0; } }
-.nb1 { animation: nb1 14.5s step-end infinite; }
-@keyframes nb1 { 0% { opacity: 0; } 1.097% { opacity: 1; } 2.194%, 100% { opacity: 0; } }
-.nb2 { animation: nb2 14.5s step-end infinite; }
-@keyframes nb2 { 0% { opacity: 0; } 2.194% { opacity: 1; } 3.290%, 100% { opacity: 0; } }
-.nb3 { animation: nb3 14.5s step-end infinite; }
-@keyframes nb3 { 0% { opacity: 0; } 3.290% { opacity: 1; } 4.387%, 100% { opacity: 0; } }
-.nb4 { animation: nb4 14.5s step-end infinite; }
-@keyframes nb4 { 0% { opacity: 0; } 4.387% { opacity: 1; } 5.484%, 100% { opacity: 0; } }
-.nb5 { animation: nb5 14.5s step-end infinite; }
-@keyframes nb5 { 0% { opacity: 0; } 5.484% { opacity: 1; } 6.581%, 100% { opacity: 0; } }
-.nb6 { animation: nb6 14.5s step-end infinite; }
-@keyframes nb6 { 0% { opacity: 0; } 6.581% { opacity: 1; } 7.677%, 100% { opacity: 0; } }
-.nb7 { animation: nb7 14.5s step-end infinite; }
-@keyframes nb7 { 0% { opacity: 0; } 7.677% { opacity: 1; } 8.774%, 100% { opacity: 0; } }
-.nb8 { animation: nb8 14.5s step-end infinite; }
-@keyframes nb8 { 0% { opacity: 0; } 8.774% { opacity: 1; } 9.871%, 100% { opacity: 0; } }
-.nb9 { animation: nb9 14.5s step-end infinite; }
-@keyframes nb9 { 0% { opacity: 0; } 9.871% { opacity: 1; } 10.968%, 100% { opacity: 0; } }
-.nb10 { animation: nb10 14.5s step-end infinite; }
-@keyframes nb10 { 0% { opacity: 0; } 10.968% { opacity: 1; } 12.064%, 100% { opacity: 0; } }
-.nb11 { animation: nb11 14.5s step-end infinite; }
-@keyframes nb11 { 0% { opacity: 0; } 12.064% { opacity: 1; } 13.161%, 100% { opacity: 0; } }
-.nb12 { animation: nb12 14.5s step-end infinite; }
-@keyframes nb12 { 0% { opacity: 0; } 13.161% { opacity: 1; } 14.258%, 100% { opacity: 0; } }
-.nb13 { animation: nb13 14.5s step-end infinite; }
-@keyframes nb13 { 0% { opacity: 0; } 14.258% { opacity: 1; } 15.355%, 100% { opacity: 0; } }
-.nb14 { animation: nb14 14.5s step-end infinite; }
-@keyframes nb14 { 0% { opacity: 0; } 15.355% { opacity: 1; } 16.451%, 100% { opacity: 0; } }
-.nb15 { animation: nb15 14.5s step-end infinite; }
-@keyframes nb15 { 0% { opacity: 0; } 16.451% { opacity: 1; } 17.548%, 100% { opacity: 0; } }
-.nb16 { animation: nb16 14.5s step-end infinite; }
-@keyframes nb16 { 0% { opacity: 0; } 17.548% { opacity: 1; } 18.645%, 100% { opacity: 0; } }
-.nb17 { animation: nb17 14.5s step-end infinite; }
-@keyframes nb17 { 0% { opacity: 0; } 18.645% { opacity: 1; } 19.742%, 100% { opacity: 0; } }
-.nb18 { animation: nb18 14.5s step-end infinite; }
-@keyframes nb18 { 0% { opacity: 0; } 19.742% { opacity: 1; } 20.838%, 100% { opacity: 0; } }
-.nb19 { animation: nb19 14.5s step-end infinite; }
-@keyframes nb19 { 0% { opacity: 0; } 20.838% { opacity: 1; } 21.935%, 100% { opacity: 0; } }
-.nb20 { animation: nb20 14.5s step-end infinite; }
-@keyframes nb20 { 0% { opacity: 0; } 21.935% { opacity: 1; } 23.032%, 100% { opacity: 0; } }
-.nb21 { animation: nb21 14.5s step-end infinite; }
-@keyframes nb21 { 0% { opacity: 0; } 23.032% { opacity: 1; } 24.129%, 100% { opacity: 0; } }
-.nb22 { animation: nb22 14.5s step-end infinite; }
-@keyframes nb22 { 0% { opacity: 0; } 24.129% { opacity: 1; } 25.226%, 100% { opacity: 0; } }
-.nb23 { animation: nb23 14.5s step-end infinite; }
-@keyframes nb23 { 0% { opacity: 0; } 25.226% { opacity: 1; } 25.882%, 100% { opacity: 0; } }
-.nb24 { animation: nb24 14.5s step-end infinite; }
-@keyframes nb24 { 0% { opacity: 0; } 25.882% { opacity: 1; } 100% { opacity: 1; } }
+.ca { animation: ca 13.0s linear infinite; }
+@keyframes ca { 0% { transform: translateX(0); opacity: 1; } 61.54% { transform: translateX(720.0px); opacity: 1; } 61.55%, 100% { transform: translateX(720.0px); opacity: 0; } }
+.na0 { animation: na0 13.0s step-end infinite; }
+@keyframes na0 { 0% { opacity: 1; } 0.890%, 100% { opacity: 0; } }
+.na1 { animation: na1 13.0s step-end infinite; }
+@keyframes na1 { 0% { opacity: 0; } 0.890% { opacity: 1; } 1.779%, 100% { opacity: 0; } }
+.na2 { animation: na2 13.0s step-end infinite; }
+@keyframes na2 { 0% { opacity: 0; } 1.779% { opacity: 1; } 2.669%, 100% { opacity: 0; } }
+.na3 { animation: na3 13.0s step-end infinite; }
+@keyframes na3 { 0% { opacity: 0; } 2.669% { opacity: 1; } 3.559%, 100% { opacity: 0; } }
+.na4 { animation: na4 13.0s step-end infinite; }
+@keyframes na4 { 0% { opacity: 0; } 3.559% { opacity: 1; } 4.448%, 100% { opacity: 0; } }
+.na5 { animation: na5 13.0s step-end infinite; }
+@keyframes na5 { 0% { opacity: 0; } 4.448% { opacity: 1; } 5.338%, 100% { opacity: 0; } }
+.na6 { animation: na6 13.0s step-end infinite; }
+@keyframes na6 { 0% { opacity: 0; } 5.338% { opacity: 1; } 6.228%, 100% { opacity: 0; } }
+.na7 { animation: na7 13.0s step-end infinite; }
+@keyframes na7 { 0% { opacity: 0; } 6.228% { opacity: 1; } 7.117%, 100% { opacity: 0; } }
+.na8 { animation: na8 13.0s step-end infinite; }
+@keyframes na8 { 0% { opacity: 0; } 7.117% { opacity: 1; } 8.007%, 100% { opacity: 0; } }
+.na9 { animation: na9 13.0s step-end infinite; }
+@keyframes na9 { 0% { opacity: 0; } 8.007% { opacity: 1; } 8.897%, 100% { opacity: 0; } }
+.na10 { animation: na10 13.0s step-end infinite; }
+@keyframes na10 { 0% { opacity: 0; } 8.897% { opacity: 1; } 9.786%, 100% { opacity: 0; } }
+.na11 { animation: na11 13.0s step-end infinite; }
+@keyframes na11 { 0% { opacity: 0; } 9.786% { opacity: 1; } 10.676%, 100% { opacity: 0; } }
+.na12 { animation: na12 13.0s step-end infinite; }
+@keyframes na12 { 0% { opacity: 0; } 10.676% { opacity: 1; } 11.566%, 100% { opacity: 0; } }
+.na13 { animation: na13 13.0s step-end infinite; }
+@keyframes na13 { 0% { opacity: 0; } 11.566% { opacity: 1; } 12.456%, 100% { opacity: 0; } }
+.na14 { animation: na14 13.0s step-end infinite; }
+@keyframes na14 { 0% { opacity: 0; } 12.456% { opacity: 1; } 13.345%, 100% { opacity: 0; } }
+.na15 { animation: na15 13.0s step-end infinite; }
+@keyframes na15 { 0% { opacity: 0; } 13.345% { opacity: 1; } 14.235%, 100% { opacity: 0; } }
+.na16 { animation: na16 13.0s step-end infinite; }
+@keyframes na16 { 0% { opacity: 0; } 14.235% { opacity: 1; } 15.125%, 100% { opacity: 0; } }
+.na17 { animation: na17 13.0s step-end infinite; }
+@keyframes na17 { 0% { opacity: 0; } 15.125% { opacity: 1; } 16.014%, 100% { opacity: 0; } }
+.na18 { animation: na18 13.0s step-end infinite; }
+@keyframes na18 { 0% { opacity: 0; } 16.014% { opacity: 1; } 16.904%, 100% { opacity: 0; } }
+.na19 { animation: na19 13.0s step-end infinite; }
+@keyframes na19 { 0% { opacity: 0; } 16.904% { opacity: 1; } 17.794%, 100% { opacity: 0; } }
+.na20 { animation: na20 13.0s step-end infinite; }
+@keyframes na20 { 0% { opacity: 0; } 17.794% { opacity: 1; } 18.683%, 100% { opacity: 0; } }
+.na21 { animation: na21 13.0s step-end infinite; }
+@keyframes na21 { 0% { opacity: 0; } 18.683% { opacity: 1; } 19.573%, 100% { opacity: 0; } }
+.na22 { animation: na22 13.0s step-end infinite; }
+@keyframes na22 { 0% { opacity: 0; } 19.573% { opacity: 1; } 20.463%, 100% { opacity: 0; } }
+.na23 { animation: na23 13.0s step-end infinite; }
+@keyframes na23 { 0% { opacity: 0; } 20.463% { opacity: 1; } 21.352%, 100% { opacity: 0; } }
+.na24 { animation: na24 13.0s step-end infinite; }
+@keyframes na24 { 0% { opacity: 0; } 21.352% { opacity: 1; } 22.242%, 100% { opacity: 0; } }
+.na25 { animation: na25 13.0s step-end infinite; }
+@keyframes na25 { 0% { opacity: 0; } 22.242% { opacity: 1; } 23.132%, 100% { opacity: 0; } }
+.na26 { animation: na26 13.0s step-end infinite; }
+@keyframes na26 { 0% { opacity: 0; } 23.132% { opacity: 1; } 24.021%, 100% { opacity: 0; } }
+.na27 { animation: na27 13.0s step-end infinite; }
+@keyframes na27 { 0% { opacity: 0; } 24.021% { opacity: 1; } 24.911%, 100% { opacity: 0; } }
+.na28 { animation: na28 13.0s step-end infinite; }
+@keyframes na28 { 0% { opacity: 0; } 24.911% { opacity: 1; } 25.801%, 100% { opacity: 0; } }
+.na29 { animation: na29 13.0s step-end infinite; }
+@keyframes na29 { 0% { opacity: 0; } 25.801% { opacity: 1; } 26.690%, 100% { opacity: 0; } }
+.na30 { animation: na30 13.0s step-end infinite; }
+@keyframes na30 { 0% { opacity: 0; } 26.690% { opacity: 1; } 27.580%, 100% { opacity: 0; } }
+.na31 { animation: na31 13.0s step-end infinite; }
+@keyframes na31 { 0% { opacity: 0; } 27.580% { opacity: 1; } 28.470%, 100% { opacity: 0; } }
+.na32 { animation: na32 13.0s step-end infinite; }
+@keyframes na32 { 0% { opacity: 0; } 28.470% { opacity: 1; } 29.359%, 100% { opacity: 0; } }
+.na33 { animation: na33 13.0s step-end infinite; }
+@keyframes na33 { 0% { opacity: 0; } 29.359% { opacity: 1; } 30.249%, 100% { opacity: 0; } }
+.na34 { animation: na34 13.0s step-end infinite; }
+@keyframes na34 { 0% { opacity: 0; } 30.249% { opacity: 1; } 31.139%, 100% { opacity: 0; } }
+.na35 { animation: na35 13.0s step-end infinite; }
+@keyframes na35 { 0% { opacity: 0; } 31.139% { opacity: 1; } 32.029%, 100% { opacity: 0; } }
+.na36 { animation: na36 13.0s step-end infinite; }
+@keyframes na36 { 0% { opacity: 0; } 32.029% { opacity: 1; } 32.918%, 100% { opacity: 0; } }
+.na37 { animation: na37 13.0s step-end infinite; }
+@keyframes na37 { 0% { opacity: 0; } 32.918% { opacity: 1; } 33.808%, 100% { opacity: 0; } }
+.na38 { animation: na38 13.0s step-end infinite; }
+@keyframes na38 { 0% { opacity: 0; } 33.808% { opacity: 1; } 34.698%, 100% { opacity: 0; } }
+.na39 { animation: na39 13.0s step-end infinite; }
+@keyframes na39 { 0% { opacity: 0; } 34.698% { opacity: 1; } 35.587%, 100% { opacity: 0; } }
+.na40 { animation: na40 13.0s step-end infinite; }
+@keyframes na40 { 0% { opacity: 0; } 35.587% { opacity: 1; } 36.477%, 100% { opacity: 0; } }
+.na41 { animation: na41 13.0s step-end infinite; }
+@keyframes na41 { 0% { opacity: 0; } 36.477% { opacity: 1; } 37.367%, 100% { opacity: 0; } }
+.na42 { animation: na42 13.0s step-end infinite; }
+@keyframes na42 { 0% { opacity: 0; } 37.367% { opacity: 1; } 38.256%, 100% { opacity: 0; } }
+.na43 { animation: na43 13.0s step-end infinite; }
+@keyframes na43 { 0% { opacity: 0; } 38.256% { opacity: 1; } 39.146%, 100% { opacity: 0; } }
+.na44 { animation: na44 13.0s step-end infinite; }
+@keyframes na44 { 0% { opacity: 0; } 39.146% { opacity: 1; } 40.036%, 100% { opacity: 0; } }
+.na45 { animation: na45 13.0s step-end infinite; }
+@keyframes na45 { 0% { opacity: 0; } 40.036% { opacity: 1; } 40.925%, 100% { opacity: 0; } }
+.na46 { animation: na46 13.0s step-end infinite; }
+@keyframes na46 { 0% { opacity: 0; } 40.925% { opacity: 1; } 41.815%, 100% { opacity: 0; } }
+.na47 { animation: na47 13.0s step-end infinite; }
+@keyframes na47 { 0% { opacity: 0; } 41.815% { opacity: 1; } 42.705%, 100% { opacity: 0; } }
+.na48 { animation: na48 13.0s step-end infinite; }
+@keyframes na48 { 0% { opacity: 0; } 42.705% { opacity: 1; } 43.594%, 100% { opacity: 0; } }
+.na49 { animation: na49 13.0s step-end infinite; }
+@keyframes na49 { 0% { opacity: 0; } 43.594% { opacity: 1; } 44.484%, 100% { opacity: 0; } }
+.na50 { animation: na50 13.0s step-end infinite; }
+@keyframes na50 { 0% { opacity: 0; } 44.484% { opacity: 1; } 45.374%, 100% { opacity: 0; } }
+.na51 { animation: na51 13.0s step-end infinite; }
+@keyframes na51 { 0% { opacity: 0; } 45.374% { opacity: 1; } 46.263%, 100% { opacity: 0; } }
+.na52 { animation: na52 13.0s step-end infinite; }
+@keyframes na52 { 0% { opacity: 0; } 46.263% { opacity: 1; } 47.153%, 100% { opacity: 0; } }
+.na53 { animation: na53 13.0s step-end infinite; }
+@keyframes na53 { 0% { opacity: 0; } 47.153% { opacity: 1; } 48.043%, 100% { opacity: 0; } }
+.na54 { animation: na54 13.0s step-end infinite; }
+@keyframes na54 { 0% { opacity: 0; } 48.043% { opacity: 1; } 48.932%, 100% { opacity: 0; } }
+.na55 { animation: na55 13.0s step-end infinite; }
+@keyframes na55 { 0% { opacity: 0; } 48.932% { opacity: 1; } 49.822%, 100% { opacity: 0; } }
+.na56 { animation: na56 13.0s step-end infinite; }
+@keyframes na56 { 0% { opacity: 0; } 49.822% { opacity: 1; } 50.712%, 100% { opacity: 0; } }
+.na57 { animation: na57 13.0s step-end infinite; }
+@keyframes na57 { 0% { opacity: 0; } 50.712% { opacity: 1; } 51.601%, 100% { opacity: 0; } }
+.na58 { animation: na58 13.0s step-end infinite; }
+@keyframes na58 { 0% { opacity: 0; } 51.601% { opacity: 1; } 52.491%, 100% { opacity: 0; } }
+.na59 { animation: na59 13.0s step-end infinite; }
+@keyframes na59 { 0% { opacity: 0; } 52.491% { opacity: 1; } 53.381%, 100% { opacity: 0; } }
+.na60 { animation: na60 13.0s step-end infinite; }
+@keyframes na60 { 0% { opacity: 0; } 53.381% { opacity: 1; } 54.271%, 100% { opacity: 0; } }
+.na61 { animation: na61 13.0s step-end infinite; }
+@keyframes na61 { 0% { opacity: 0; } 54.271% { opacity: 1; } 55.160%, 100% { opacity: 0; } }
+.na62 { animation: na62 13.0s step-end infinite; }
+@keyframes na62 { 0% { opacity: 0; } 55.160% { opacity: 1; } 56.050%, 100% { opacity: 0; } }
+.na63 { animation: na63 13.0s step-end infinite; }
+@keyframes na63 { 0% { opacity: 0; } 56.050% { opacity: 1; } 56.940%, 100% { opacity: 0; } }
+.na64 { animation: na64 13.0s step-end infinite; }
+@keyframes na64 { 0% { opacity: 0; } 56.940% { opacity: 1; } 57.829%, 100% { opacity: 0; } }
+.na65 { animation: na65 13.0s step-end infinite; }
+@keyframes na65 { 0% { opacity: 0; } 57.829% { opacity: 1; } 58.719%, 100% { opacity: 0; } }
+.na66 { animation: na66 13.0s step-end infinite; }
+@keyframes na66 { 0% { opacity: 0; } 58.719% { opacity: 1; } 59.609%, 100% { opacity: 0; } }
+.na67 { animation: na67 13.0s step-end infinite; }
+@keyframes na67 { 0% { opacity: 0; } 59.609% { opacity: 1; } 60.498%, 100% { opacity: 0; } }
+.na68 { animation: na68 13.0s step-end infinite; }
+@keyframes na68 { 0% { opacity: 0; } 60.498% { opacity: 1; } 61.388%, 100% { opacity: 0; } }
+.na69 { animation: na69 13.0s step-end infinite; }
+@keyframes na69 { 0% { opacity: 0; } 61.388% { opacity: 1; } 61.538%, 100% { opacity: 0; } }
+.na70 { animation: na70 13.0s step-end infinite; }
+@keyframes na70 { 0% { opacity: 0; } 61.538% { opacity: 1; } 100% { opacity: 1; } }
+.cb { animation: cb 13.0s linear infinite; }
+@keyframes cb { 0% { transform: translateX(0); opacity: 1; } 20.99% { transform: translateX(245.6px); opacity: 1; } 21.00%, 100% { transform: translateX(245.6px); opacity: 0; } }
+.nb0 { animation: nb0 13.0s step-end infinite; }
+@keyframes nb0 { 0% { opacity: 1; } 0.890%, 100% { opacity: 0; } }
+.nb1 { animation: nb1 13.0s step-end infinite; }
+@keyframes nb1 { 0% { opacity: 0; } 0.890% { opacity: 1; } 1.779%, 100% { opacity: 0; } }
+.nb2 { animation: nb2 13.0s step-end infinite; }
+@keyframes nb2 { 0% { opacity: 0; } 1.779% { opacity: 1; } 2.669%, 100% { opacity: 0; } }
+.nb3 { animation: nb3 13.0s step-end infinite; }
+@keyframes nb3 { 0% { opacity: 0; } 2.669% { opacity: 1; } 3.559%, 100% { opacity: 0; } }
+.nb4 { animation: nb4 13.0s step-end infinite; }
+@keyframes nb4 { 0% { opacity: 0; } 3.559% { opacity: 1; } 4.448%, 100% { opacity: 0; } }
+.nb5 { animation: nb5 13.0s step-end infinite; }
+@keyframes nb5 { 0% { opacity: 0; } 4.448% { opacity: 1; } 5.338%, 100% { opacity: 0; } }
+.nb6 { animation: nb6 13.0s step-end infinite; }
+@keyframes nb6 { 0% { opacity: 0; } 5.338% { opacity: 1; } 6.228%, 100% { opacity: 0; } }
+.nb7 { animation: nb7 13.0s step-end infinite; }
+@keyframes nb7 { 0% { opacity: 0; } 6.228% { opacity: 1; } 7.117%, 100% { opacity: 0; } }
+.nb8 { animation: nb8 13.0s step-end infinite; }
+@keyframes nb8 { 0% { opacity: 0; } 7.117% { opacity: 1; } 8.007%, 100% { opacity: 0; } }
+.nb9 { animation: nb9 13.0s step-end infinite; }
+@keyframes nb9 { 0% { opacity: 0; } 8.007% { opacity: 1; } 8.897%, 100% { opacity: 0; } }
+.nb10 { animation: nb10 13.0s step-end infinite; }
+@keyframes nb10 { 0% { opacity: 0; } 8.897% { opacity: 1; } 9.786%, 100% { opacity: 0; } }
+.nb11 { animation: nb11 13.0s step-end infinite; }
+@keyframes nb11 { 0% { opacity: 0; } 9.786% { opacity: 1; } 10.676%, 100% { opacity: 0; } }
+.nb12 { animation: nb12 13.0s step-end infinite; }
+@keyframes nb12 { 0% { opacity: 0; } 10.676% { opacity: 1; } 11.566%, 100% { opacity: 0; } }
+.nb13 { animation: nb13 13.0s step-end infinite; }
+@keyframes nb13 { 0% { opacity: 0; } 11.566% { opacity: 1; } 12.456%, 100% { opacity: 0; } }
+.nb14 { animation: nb14 13.0s step-end infinite; }
+@keyframes nb14 { 0% { opacity: 0; } 12.456% { opacity: 1; } 13.345%, 100% { opacity: 0; } }
+.nb15 { animation: nb15 13.0s step-end infinite; }
+@keyframes nb15 { 0% { opacity: 0; } 13.345% { opacity: 1; } 14.235%, 100% { opacity: 0; } }
+.nb16 { animation: nb16 13.0s step-end infinite; }
+@keyframes nb16 { 0% { opacity: 0; } 14.235% { opacity: 1; } 15.125%, 100% { opacity: 0; } }
+.nb17 { animation: nb17 13.0s step-end infinite; }
+@keyframes nb17 { 0% { opacity: 0; } 15.125% { opacity: 1; } 16.014%, 100% { opacity: 0; } }
+.nb18 { animation: nb18 13.0s step-end infinite; }
+@keyframes nb18 { 0% { opacity: 0; } 16.014% { opacity: 1; } 16.904%, 100% { opacity: 0; } }
+.nb19 { animation: nb19 13.0s step-end infinite; }
+@keyframes nb19 { 0% { opacity: 0; } 16.904% { opacity: 1; } 17.794%, 100% { opacity: 0; } }
+.nb20 { animation: nb20 13.0s step-end infinite; }
+@keyframes nb20 { 0% { opacity: 0; } 17.794% { opacity: 1; } 18.683%, 100% { opacity: 0; } }
+.nb21 { animation: nb21 13.0s step-end infinite; }
+@keyframes nb21 { 0% { opacity: 0; } 18.683% { opacity: 1; } 19.573%, 100% { opacity: 0; } }
+.nb22 { animation: nb22 13.0s step-end infinite; }
+@keyframes nb22 { 0% { opacity: 0; } 19.573% { opacity: 1; } 20.463%, 100% { opacity: 0; } }
+.nb23 { animation: nb23 13.0s step-end infinite; }
+@keyframes nb23 { 0% { opacity: 0; } 20.463% { opacity: 1; } 20.995%, 100% { opacity: 0; } }
+.nb24 { animation: nb24 13.0s step-end infinite; }
+@keyframes nb24 { 0% { opacity: 0; } 20.995% { opacity: 1; } 100% { opacity: 1; } }
 }
 </style>
-<rect width="800" height="896" rx="14" fill="#f6f5f1"/>
-<text x="40" y="52" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1c2126" text-anchor="start" >Same five requests, same time scale</text>
-<text x="40" y="86" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >Time runs downward. Each notch is a Play Mode entry.</text>
-<text x="40" y="134" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1c2126" text-anchor="start" >each on its own</text>
-<rect x="40" y="236" width="330" height="560" rx="6" fill="#dcd9d1" opacity="0.45"/>
-<text x="430" y="134" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1c2126" text-anchor="start" >through dwmt</text>
-<rect x="430" y="236" width="330" height="560" rx="6" fill="#dcd9d1" opacity="0.45"/>
-<rect x="40" y="236.0" width="330" height="23.8" rx="3" fill="#d99a21" opacity="0.38"/>
-<text x="54" y="254.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1c2126" text-anchor="start" >agent 1 rebuilds</text>
-<rect x="40" y="261.8" width="330" height="41.1" rx="3" fill="#d99a21" opacity="1"/>
-<rect x="40" y="304.9" width="330" height="41.1" rx="3" fill="#d99a21" opacity="1"/>
-<rect x="40" y="348.0" width="330" height="23.8" rx="3" fill="#1f9e8e" opacity="0.38"/>
-<text x="54" y="366.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1c2126" text-anchor="start" >agent 2 rebuilds</text>
-<rect x="40" y="373.8" width="330" height="41.1" rx="3" fill="#1f9e8e" opacity="1"/>
-<rect x="40" y="416.9" width="330" height="41.1" rx="3" fill="#1f9e8e" opacity="1"/>
-<rect x="40" y="460.0" width="330" height="23.8" rx="3" fill="#dd5f45" opacity="0.38"/>
-<text x="54" y="478.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1c2126" text-anchor="start" >agent 3 rebuilds</text>
-<rect x="40" y="485.8" width="330" height="41.1" rx="3" fill="#dd5f45" opacity="1"/>
-<rect x="40" y="528.9" width="330" height="41.1" rx="3" fill="#dd5f45" opacity="1"/>
-<rect x="40" y="572.0" width="330" height="23.8" rx="3" fill="#3f87d1" opacity="0.38"/>
-<text x="54" y="590.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1c2126" text-anchor="start" >agent 4 rebuilds</text>
-<rect x="40" y="597.8" width="330" height="41.1" rx="3" fill="#3f87d1" opacity="1"/>
-<rect x="40" y="640.9" width="330" height="41.1" rx="3" fill="#3f87d1" opacity="1"/>
-<rect x="40" y="684.0" width="330" height="23.8" rx="3" fill="#849826" opacity="0.38"/>
-<text x="54" y="702.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1c2126" text-anchor="start" >agent 5 rebuilds</text>
-<rect x="40" y="709.8" width="330" height="41.1" rx="3" fill="#849826" opacity="1"/>
-<rect x="40" y="752.9" width="330" height="41.1" rx="3" fill="#849826" opacity="1"/>
-<path d="M26 254.8 L40 261.8 L26 268.8 Z" fill="#1c2126"/>
-<path d="M26 297.9 L40 304.9 L26 311.9 Z" fill="#1c2126"/>
-<path d="M26 366.8 L40 373.8 L26 380.8 Z" fill="#1c2126"/>
-<path d="M26 409.9 L40 416.9 L26 423.9 Z" fill="#1c2126"/>
-<path d="M26 478.8 L40 485.8 L26 492.8 Z" fill="#1c2126"/>
-<path d="M26 521.9 L40 528.9 L26 535.9 Z" fill="#1c2126"/>
-<path d="M26 590.8 L40 597.8 L26 604.8 Z" fill="#1c2126"/>
-<path d="M26 633.9 L40 640.9 L26 647.9 Z" fill="#1c2126"/>
-<path d="M26 702.8 L40 709.8 L26 716.8 Z" fill="#1c2126"/>
-<path d="M26 745.9 L40 752.9 L26 759.9 Z" fill="#1c2126"/>
-<rect class="cover ca" x="22" y="236" width="350" height="562" fill="#f6f5f1"/>
-<g class="na0 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >0 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="na1 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >4 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="na2 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >8 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="na3 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >12 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="na4 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >16 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="na5 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >20 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="na6 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >24 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="na7 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >28 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="na8 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >32 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="na9 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >36 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na10 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >40 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na11 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >44 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na12 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >48 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na13 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >52 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na14 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >56 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na15 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >60 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na16 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >64 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na17 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >68 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >2 Play Mode entries</text></g>
-<g class="na18 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >72 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >3 Play Mode entries</text></g>
-<g class="na19 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >76 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >3 Play Mode entries</text></g>
-<g class="na20 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >80 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >3 Play Mode entries</text></g>
-<g class="na21 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >84 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >3 Play Mode entries</text></g>
-<g class="na22 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >88 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >3 Play Mode entries</text></g>
-<g class="na23 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >92 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na24 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >96 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na25 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >100 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na26 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >104 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na27 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >108 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na28 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >112 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na29 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >116 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na30 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >120 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >4 Play Mode entries</text></g>
-<g class="na31 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >124 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >5 Play Mode entries</text></g>
-<g class="na32 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >128 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >5 Play Mode entries</text></g>
-<g class="na33 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >132 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >5 Play Mode entries</text></g>
-<g class="na34 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >136 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >5 Play Mode entries</text></g>
-<g class="na35 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >140 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >5 Play Mode entries</text></g>
-<g class="na36 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >144 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >5 Play Mode entries</text></g>
-<g class="na37 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >148 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na38 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >152 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na39 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >156 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na40 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >160 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na41 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >164 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na42 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >168 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na43 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >172 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na44 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >176 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >6 Play Mode entries</text></g>
-<g class="na45 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >180 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >7 Play Mode entries</text></g>
-<g class="na46 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >184 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >7 Play Mode entries</text></g>
-<g class="na47 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >188 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >7 Play Mode entries</text></g>
-<g class="na48 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >192 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >7 Play Mode entries</text></g>
-<g class="na49 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >196 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >7 Play Mode entries</text></g>
-<g class="na50 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >200 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >7 Play Mode entries</text></g>
-<g class="na51 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >204 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na52 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >208 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na53 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >212 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na54 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >216 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na55 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >220 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na56 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >224 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na57 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >228 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na58 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >232 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >8 Play Mode entries</text></g>
-<g class="na59 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >236 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >9 Play Mode entries</text></g>
-<g class="na60 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >240 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >9 Play Mode entries</text></g>
-<g class="na61 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >244 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >9 Play Mode entries</text></g>
-<g class="na62 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >248 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >9 Play Mode entries</text></g>
-<g class="na63 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >252 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >9 Play Mode entries</text></g>
-<g class="na64 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >256 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >10 Play Mode entries</text></g>
-<g class="na65 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >260 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >10 Play Mode entries</text></g>
-<g class="na66 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >264 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >10 Play Mode entries</text></g>
-<g class="na67 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >268 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >10 Play Mode entries</text></g>
-<g class="na68 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >272 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >10 Play Mode entries</text></g>
-<g class="na69 step"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >276 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >10 Play Mode entries</text></g>
-<g class="na70 final"><text x="40" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >276.7 s</text><text x="40" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >10 Play Mode entries</text></g>
-<rect x="430" y="236.0" width="330" height="27.1" rx="3" fill="#59626c" opacity="0.45"/>
-<text x="444" y="256.6" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#1c2126" text-anchor="start" >one rebuild</text>
-<rect x="430" y="265.1" width="330" height="11.2" rx="3" fill="#59626c" opacity="1"/>
-<rect x="430" y="278.3" width="330" height="27.8" rx="3" fill="#d99a21" opacity="1"/>
-<text x="444" y="299.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#10141a" text-anchor="start" >suite A</text>
-<rect x="430" y="308.0" width="330" height="27.8" rx="3" fill="#1f9e8e" opacity="1"/>
-<text x="444" y="328.9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#10141a" text-anchor="start" >suite B</text>
-<rect x="430" y="337.8" width="330" height="27.8" rx="3" fill="#dd5f45" opacity="1"/>
-<text x="444" y="358.7" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#10141a" text-anchor="start" >suite C</text>
-<rect x="430" y="367.5" width="330" height="27.8" rx="3" fill="#3f87d1" opacity="1"/>
-<text x="444" y="388.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#10141a" text-anchor="start" >suite D</text>
-<rect x="430" y="397.3" width="330" height="27.8" rx="3" fill="#849826" opacity="1"/>
-<text x="444" y="418.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#10141a" text-anchor="start" >suite E</text>
-<path d="M416 258.1 L430 265.1 L416 272.1 Z" fill="#1c2126"/>
-<rect class="cover cb" x="412" y="236" width="350" height="562" fill="#f6f5f1"/>
-<g class="nb0 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >0 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="nb1 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >4 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="nb2 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >8 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="nb3 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >12 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >0 Play Mode entries</text></g>
-<g class="nb4 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >16 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb5 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >20 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb6 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >24 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb7 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >28 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb8 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >32 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb9 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >36 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb10 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >40 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb11 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >44 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb12 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >48 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb13 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >52 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb14 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >56 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb15 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >60 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb16 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >64 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb17 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >68 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb18 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >72 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb19 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >76 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb20 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >80 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb21 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >84 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb22 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >88 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb23 step"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >92 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<g class="nb24 final"><text x="430" y="186" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="start" >94.4 s</text><text x="430" y="218" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >1 Play Mode entry</text></g>
-<text x="40" y="838" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#8a6100" text-anchor="start" >A model on a fake editor with measured delays, not a live Unity.</text>
-<text x="40" y="870" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#59626c" text-anchor="start" >CLI call 1 s, rebuild 11.7 s, launch 5.5 s, suite 14.7 s. Details: README, Measurements</text>
+<rect width="800" height="500" rx="14" fill="#f6f5f1"/>
+<text x="40" y="54" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#1c2126" text-anchor="start" >The same five requests on one time scale</text>
+<text x="40" y="88" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="start" >Faded blocks are rebuilds, triangles are Play Mode entries.</text>
+<text x="40" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1c2126" text-anchor="start" >each on its own</text>
+<rect x="40" y="186" width="720" height="60" rx="6" fill="#dcd9d1" opacity="0.5"/>
+<rect x="40.0" y="186" width="31.2" height="60" rx="3" fill="#d99a21" opacity="0.4"/>
+<rect x="73.2" y="186" width="53.4" height="60" rx="3" fill="#d99a21" opacity="1"/>
+<rect x="128.6" y="186" width="53.4" height="60" rx="3" fill="#d99a21" opacity="1"/>
+<rect x="184.0" y="186" width="31.2" height="60" rx="3" fill="#1f9e8e" opacity="0.4"/>
+<rect x="217.2" y="186" width="53.4" height="60" rx="3" fill="#1f9e8e" opacity="1"/>
+<rect x="272.6" y="186" width="53.4" height="60" rx="3" fill="#1f9e8e" opacity="1"/>
+<rect x="328.0" y="186" width="31.2" height="60" rx="3" fill="#dd5f45" opacity="0.4"/>
+<rect x="361.2" y="186" width="53.4" height="60" rx="3" fill="#dd5f45" opacity="1"/>
+<rect x="416.6" y="186" width="53.4" height="60" rx="3" fill="#dd5f45" opacity="1"/>
+<rect x="472.0" y="186" width="31.2" height="60" rx="3" fill="#3f87d1" opacity="0.4"/>
+<rect x="505.2" y="186" width="53.4" height="60" rx="3" fill="#3f87d1" opacity="1"/>
+<rect x="560.6" y="186" width="53.4" height="60" rx="3" fill="#3f87d1" opacity="1"/>
+<rect x="616.0" y="186" width="31.2" height="60" rx="3" fill="#849826" opacity="0.4"/>
+<rect x="649.2" y="186" width="53.4" height="60" rx="3" fill="#849826" opacity="1"/>
+<rect x="704.6" y="186" width="53.4" height="60" rx="3" fill="#849826" opacity="1"/>
+<path d="M66.2 262 L73.2 250 L80.2 262 Z" fill="#1c2126"/>
+<path d="M121.6 262 L128.6 250 L135.6 262 Z" fill="#1c2126"/>
+<path d="M210.2 262 L217.2 250 L224.2 262 Z" fill="#1c2126"/>
+<path d="M265.6 262 L272.6 250 L279.6 262 Z" fill="#1c2126"/>
+<path d="M354.2 262 L361.2 250 L368.2 262 Z" fill="#1c2126"/>
+<path d="M409.6 262 L416.6 250 L423.6 262 Z" fill="#1c2126"/>
+<path d="M498.2 262 L505.2 250 L512.2 262 Z" fill="#1c2126"/>
+<path d="M553.6 262 L560.6 250 L567.6 262 Z" fill="#1c2126"/>
+<path d="M642.2 262 L649.2 250 L656.2 262 Z" fill="#1c2126"/>
+<path d="M697.6 262 L704.6 250 L711.6 262 Z" fill="#1c2126"/>
+<rect class="cover ca" x="40" y="185" width="730" height="80" fill="#f6f5f1"/>
+<g class="step na0"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >0 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step na1"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >4 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step na2"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >8 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step na3"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >12 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step na4"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >16 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step na5"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >20 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step na6"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >24 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step na7"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >28 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step na8"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >32 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step na9"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >36 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na10"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >40 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na11"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >44 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na12"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >48 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na13"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >52 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na14"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >56 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na15"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >60 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na16"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >64 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na17"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >68 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >2 Play Mode entries</text></g>
+<g class="step na18"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >72 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >3 Play Mode entries</text></g>
+<g class="step na19"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >76 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >3 Play Mode entries</text></g>
+<g class="step na20"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >80 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >3 Play Mode entries</text></g>
+<g class="step na21"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >84 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >3 Play Mode entries</text></g>
+<g class="step na22"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >88 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >3 Play Mode entries</text></g>
+<g class="step na23"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >92 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na24"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >96 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na25"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >100 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na26"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >104 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na27"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >108 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na28"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >112 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na29"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >116 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na30"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >120 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >4 Play Mode entries</text></g>
+<g class="step na31"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >124 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >5 Play Mode entries</text></g>
+<g class="step na32"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >128 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >5 Play Mode entries</text></g>
+<g class="step na33"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >132 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >5 Play Mode entries</text></g>
+<g class="step na34"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >136 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >5 Play Mode entries</text></g>
+<g class="step na35"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >140 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >5 Play Mode entries</text></g>
+<g class="step na36"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >144 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >5 Play Mode entries</text></g>
+<g class="step na37"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >148 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na38"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >152 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na39"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >156 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na40"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >160 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na41"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >164 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na42"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >168 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na43"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >172 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na44"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >176 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >6 Play Mode entries</text></g>
+<g class="step na45"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >180 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >7 Play Mode entries</text></g>
+<g class="step na46"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >184 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >7 Play Mode entries</text></g>
+<g class="step na47"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >188 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >7 Play Mode entries</text></g>
+<g class="step na48"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >192 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >7 Play Mode entries</text></g>
+<g class="step na49"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >196 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >7 Play Mode entries</text></g>
+<g class="step na50"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >200 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >7 Play Mode entries</text></g>
+<g class="step na51"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >204 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na52"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >208 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na53"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >212 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na54"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >216 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na55"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >220 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na56"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >224 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na57"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >228 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na58"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >232 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >8 Play Mode entries</text></g>
+<g class="step na59"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >236 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >9 Play Mode entries</text></g>
+<g class="step na60"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >240 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >9 Play Mode entries</text></g>
+<g class="step na61"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >244 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >9 Play Mode entries</text></g>
+<g class="step na62"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >248 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >9 Play Mode entries</text></g>
+<g class="step na63"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >252 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >9 Play Mode entries</text></g>
+<g class="step na64"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >256 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >10 Play Mode entries</text></g>
+<g class="step na65"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >260 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >10 Play Mode entries</text></g>
+<g class="step na66"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >264 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >10 Play Mode entries</text></g>
+<g class="step na67"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >268 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >10 Play Mode entries</text></g>
+<g class="step na68"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >272 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >10 Play Mode entries</text></g>
+<g class="step na69"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >276 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >10 Play Mode entries</text></g>
+<g class="final na70"><text x="760" y="168" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >276.7 s</text><text x="560" y="166" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >10 Play Mode entries</text></g>
+<text x="40" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#1c2126" text-anchor="start" >through dwmt</text>
+<rect x="40" y="344" width="720" height="60" rx="6" fill="#dcd9d1" opacity="0.5"/>
+<rect x="40.0" y="344" width="35.5" height="60" rx="3" fill="#59626c" opacity="0.45"/>
+<rect x="77.5" y="344" width="14.9" height="60" rx="3" fill="#59626c" opacity="1"/>
+<rect x="94.4" y="344" width="36.3" height="60" rx="3" fill="#d99a21" opacity="1"/>
+<text x="112.5" y="382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#10141a" text-anchor="middle" >A</text>
+<rect x="132.6" y="344" width="36.3" height="60" rx="3" fill="#1f9e8e" opacity="1"/>
+<text x="150.8" y="382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#10141a" text-anchor="middle" >B</text>
+<rect x="170.9" y="344" width="36.3" height="60" rx="3" fill="#dd5f45" opacity="1"/>
+<text x="189.0" y="382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#10141a" text-anchor="middle" >C</text>
+<rect x="209.1" y="344" width="36.3" height="60" rx="3" fill="#3f87d1" opacity="1"/>
+<text x="227.3" y="382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#10141a" text-anchor="middle" >D</text>
+<rect x="247.4" y="344" width="36.3" height="60" rx="3" fill="#849826" opacity="1"/>
+<text x="265.5" y="382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#10141a" text-anchor="middle" >E</text>
+<path d="M70.5 420 L77.5 408 L84.5 420 Z" fill="#1c2126"/>
+<text x="522.8" y="383" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="600" fill="#1c2126" text-anchor="middle" >182 s nobody waits for</text>
+<rect class="cover cb" x="40" y="343" width="730" height="80" fill="#f6f5f1"/>
+<g class="step nb0"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >0 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step nb1"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >4 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step nb2"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >8 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step nb3"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >12 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >0 Play Mode entries</text></g>
+<g class="step nb4"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >16 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb5"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >20 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb6"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >24 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb7"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >28 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb8"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >32 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb9"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >36 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb10"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >40 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb11"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >44 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb12"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >48 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb13"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >52 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb14"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >56 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb15"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >60 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb16"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >64 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb17"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >68 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb18"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >72 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb19"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >76 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb20"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >80 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb21"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >84 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb22"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >88 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="step nb23"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >92 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<g class="final nb24"><text x="760" y="326" font-family="ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="44" font-weight="700" fill="#1c2126" text-anchor="end" >94.4 s</text><text x="560" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#59626c" text-anchor="end" >1 Play Mode entry</text></g>
+<text x="40" y="472" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#8a6100" text-anchor="start" >A model on a fake editor with measured delays, not a live Unity.</text>
 </svg>
