@@ -1,0 +1,57 @@
+import argparse
+import sys
+from pathlib import Path
+
+from dwmt import doctor, stats
+from dwmt.errors import Expired, Infra
+from dwmt.messages import t
+from dwmt.output import screen
+from dwmt.project import Project, find_root
+from dwmt.queue import script, submit
+
+
+def parse(argv):
+    command = []
+    if "--" in argv:
+        command = argv[argv.index("--") + 1:]
+        argv = argv[:argv.index("--")]
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--root", help=t("help_root"))
+    common.add_argument("--wait", type=int, default=3000, help=t("help_wait"))
+    parser = argparse.ArgumentParser(prog="dwmt", description=t("description"))
+    kinds = parser.add_subparsers(dest="kind", required=True)
+    draft = kinds.add_parser("draft", parents=[common], help=t("help_draft"))
+    draft.add_argument("who", help=t("help_who"))
+    draft.add_argument("filters", nargs="*")
+    draft.add_argument("--again", help=t("help_again"))
+    final = kinds.add_parser("final", parents=[common], help=t("help_final"))
+    final.add_argument("who", help=t("help_who"))
+    run = kinds.add_parser("script", parents=[common], help=t("help_script"))
+    run.add_argument("who", help=t("help_who"))
+    run.add_argument("--limit", type=int, default=900)
+    report = kinds.add_parser("stats", parents=[common], help=t("help_stats"))
+    report.add_argument("--hours", type=float, default=24)
+    kinds.add_parser("doctor", parents=[common], help=t("help_doctor"))
+    options = parser.parse_args(argv)
+    options.command = command
+
+    return options
+
+
+def main(argv=None):
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+    sys.stderr.reconfigure(encoding="utf-8")
+    options = parse(sys.argv[1:] if argv is None else argv)
+    try:
+        project = Project(Path(options.root).resolve() if options.root else find_root(Path.cwd()))
+        if options.kind == "stats":
+            return stats.report(project, options.hours)
+        if options.kind == "doctor":
+            return doctor.check(project)
+        if options.kind == "script":
+            return script(project, options.who, options.command, options.wait, options.limit)
+        return submit(project, options.kind, options.who, options.filters if options.kind == "draft" else [],
+                      getattr(options, "again", None), options.wait)
+    except (Infra, Expired) as error:
+        screen.say(f"dwmt: {error}")
+        return 3

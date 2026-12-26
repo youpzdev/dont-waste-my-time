@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dont-waste-my-time"
+version = "0.1.0"
+description = "One shared queue for heavy test runs: Unity, Flutter and pytest"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "youpzdev" }]
+dependencies = []
+
+[project.scripts]
+dwmt = "dwmt.cli:main"
+
+[project.urls]
+Repository = "https://github.com/youpzdev/dont-waste-my-time"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dwmt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

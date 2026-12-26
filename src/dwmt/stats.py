@@ -1,0 +1,68 @@
+import json
+import time
+
+from dwmt.messages import t
+
+WIDTH = 30
+
+
+def journal(project, **entry):
+    project.journal.parent.mkdir(parents=True, exist_ok=True)
+    with project.journal.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(dict(entry, time=time.time()), ensure_ascii=False) + "\n")
+
+
+def summary(entries):
+    batches = list({entry["batch"]: entry for entry in entries}.values())
+    spent = {"stats_wait": sum(entry.get("wait", 0) for entry in entries),
+             "stats_editor": sum(entry.get("build", 0) for entry in batches),
+             "stats_tests": sum(entry.get("tests", 0) for entry in batches),
+             "stats_overhead": sum(max(0, entry.get("run", 0) - entry.get("tests", 0)) for entry in batches)}
+    rebuilds = sum(entry.get("builds", 0) for entry in batches)
+    skipped = sum(entry.get("skipped_builds", 0) for entry in batches)
+    rebuild_time = sum(entry.get("build", 0) for entry in batches if entry.get("builds", 0))
+    saved = {"cache": sum(entry.get("saved_cache", 0) for entry in entries),
+             "shared": sum(entry.get("saved_shared", 0) for entry in entries),
+             "builds": skipped * rebuild_time / rebuilds if rebuilds else 0}
+    counts = {"requests": len(entries), "runs": len(batches), "jobs": sum(entry.get("jobs", 0) for entry in entries),
+              "cached": sum(entry.get("cached", 0) for entry in entries),
+              "shared": sum(entry.get("shared", 0) for entry in entries), "builds": skipped,
+              "entries": sum(entry.get("grouped", 0) for entry in batches)}
+
+    return spent, saved, counts
+
+
+def bar(value, top):
+    filled = round(WIDTH * value / top) if top else 0
+
+    return "#" * filled + "." * (WIDTH - filled)
+
+
+def report(project, hours):
+    entries = []
+    if project.journal.is_file():
+        entries = [json.loads(line) for line in project.journal.read_text(encoding="utf-8").splitlines()]
+    entries = [entry for entry in entries if entry["time"] >= time.time() - hours * 3600]
+    spent, saved, counts = summary(entries)
+    print(t("stats_head", hours=f"{hours:g}", requests=counts["requests"], runs=counts["runs"],
+            merged=counts["requests"] - counts["runs"]))
+    print()
+    print(t("stats_spent"))
+    names = {key: t(key) for key in spent}
+    width = max(len(name) for name in names.values())
+    top = max(spent.values())
+    for key, value in spent.items():
+        print(f"  {names[key]:<{width}}  {bar(value, top)}  {value / 60:6.1f} min")
+    print()
+    print(t("stats_saved", minutes=f"{sum(saved.values()) / 60:.1f}"))
+    for key, amount, count in (("stats_cache", saved["cache"], counts["cached"]),
+                               ("stats_shared", saved["shared"], counts["shared"]),
+                               ("stats_builds", saved["builds"], counts["builds"])):
+        print(f"  {amount / 60:6.1f} min  {t(key, count=count)}")
+    print(f"          {t('stats_entries', count=counts['entries'])}")
+    print()
+    by_code = {code: sum(entry["code"] == code for entry in entries) for code in range(4)}
+    print(t("stats_requested", jobs=counts["jobs"], cached=counts["cached"]))
+    print(t("stats_codes", green=by_code[0], red=by_code[1], broken=by_code[2], infra=by_code[3]))
+
+    return 0
