@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from dwmt import doctor, stats
+from dwmt import __version__, doctor, rules, stats, status
 from dwmt.errors import BuildFailed, Expired, Infra, describe_crash
 from dwmt.messages import t
 from dwmt.output import screen
@@ -25,6 +25,7 @@ def parse(argv):
     common.add_argument("--root", help=t("help_root"))
     common.add_argument("--wait", type=int, default=3000, help=t("help_wait"))
     parser = Parser(prog="dwmt", description=t("description"), epilog=t("help_limits"))
+    parser.add_argument("--version", action="version", version=f"dwmt {__version__}")
     kinds = parser.add_subparsers(dest="kind", required=True)
     draft = kinds.add_parser("draft", parents=[common], help=t("help_draft"), epilog=t("help_limits"))
     draft.add_argument("who", help=t("help_who"))
@@ -39,6 +40,9 @@ def parse(argv):
     report = kinds.add_parser("stats", parents=[common], help=t("help_stats"))
     report.add_argument("--hours", type=float, default=24)
     kinds.add_parser("doctor", parents=[common], help=t("help_doctor"))
+    kinds.add_parser("status", parents=[common], help=t("help_status"))
+    guide = kinds.add_parser("rules", parents=[common], help=t("help_rules"))
+    guide.add_argument("--write", action="store_true", help=t("help_write"))
     options = parser.parse_args(argv)
     options.command = command
 
@@ -51,6 +55,10 @@ def main(argv=None):
     options = parse(sys.argv[1:] if argv is None else argv)
     try:
         project = Project(Path(options.root).resolve() if options.root else find_root(Path.cwd()))
+        if options.kind == "status":
+            return status.report(project)
+        if options.kind == "rules":
+            return rules.report(project, options.write)
         if options.kind == "stats":
             return stats.report(project, options.hours)
         if options.kind == "doctor":
@@ -60,6 +68,9 @@ def main(argv=None):
         kind = "affected" if getattr(options, "affected", False) else options.kind
         return submit(project, kind, options.who, options.filters if kind == "draft" else [],
                       getattr(options, "again", None), options.wait)
+    except KeyboardInterrupt:
+        screen.say(f"dwmt: {t('interrupted')}")
+        return 130
     except (Infra, Expired) as error:
         screen.say(f"dwmt: {error}")
         return 3

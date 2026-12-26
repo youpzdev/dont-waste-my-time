@@ -7,16 +7,18 @@ from dwmt import system
 from dwmt.errors import Infra
 from dwmt.files import JUNK, fingerprint
 from dwmt.messages import t
+from dwmt.stacks.command import Command
 from dwmt.stacks.flutter import Flutter
 from dwmt.stacks.pytest import Pytest
 from dwmt.stacks.unity import Unity
 
-STACKS = {"unity": Unity, "flutter": Flutter, "pytest": Pytest}
+STACKS = {"unity": Unity, "flutter": Flutter, "pytest": Pytest, "command": Command}
 CONFIGS = ("dwmt.json", "tools/check.json")
 FIELDS = {"stack", "path", "limit", "min_free_mb", "concurrency", "content", "tests", "env", "lock"}
+COMMAND_FIELDS = {"name", "run", "ignore"}
 NUMBERS = ("limit", "min_free_mb", "concurrency")
-TEXTS = ("stack", "path", "tests", "lock")
-LISTS = ("content", "env")
+TEXTS = ("stack", "path", "tests", "lock", "name")
+LISTS = ("content", "env", "run", "ignore")
 
 
 def folders(root, depth):
@@ -90,11 +92,16 @@ def find_stacks(root, path, config):
     if isinstance(config, dict):
         entries = config.get("stacks", [config] if "stack" in config else [])
     if entries:
-        stacks = []
+        stacks, names = [], set()
         for entry in entries:
-            unknown = set(entry) - FIELDS
+            command = entry.get("stack") == "command"
+            unknown = set(entry) - FIELDS - (COMMAND_FIELDS if command else set())
             if unknown or entry.get("stack") not in STACKS:
                 raise Infra(t("config_bad", path=path, stacks=sorted(STACKS), unknown=sorted(unknown), entry=entry))
+            if command:
+                if not entry.get("name") or not entry.get("run") or entry["name"] in names:
+                    raise Infra(t("command_fields", path=path, entry=entry))
+                names.add(entry["name"])
             stacks.append(STACKS[entry["stack"]]((root / entry.get("path", ".")).resolve(), entry))
         return stacks
     stacks = [Unity(found, {}) for found in folders(root, 3) if is_unity(found)]
@@ -139,6 +146,9 @@ class Project:
 
         return self.state / "lock"
 
+    def preparing(self):
+        return "stage_editor" if any(isinstance(stack, Unity) for stack in self.stacks) else "stage_project"
+
     def key(self, index, suite, part):
         return f"{index}:{self.stacks[index].name}:{suite}" + (f"#{part}" if part else "")
 
@@ -161,11 +171,12 @@ class Project:
             stack.forget()
 
     def environment(self):
-        names = {name for stack in self.stacks if stack.name == "pytest" for name in stack.variables()}
-        if not any(stack.name == "pytest" for stack in self.stacks):
+        watched = [stack for stack in self.stacks if stack.name == "pytest" or stack.variables()]
+        if not watched:
             return ""
+        names = {name for stack in watched for name in stack.variables()}
 
-        return fingerprint({name: os.environ.get(name, "") for name in names | {"VIRTUAL_ENV"}})
+        return fingerprint({name: os.environ.get(name) for name in names | {"VIRTUAL_ENV"}})
 
     def manifests(self, jobs):
         result = {}

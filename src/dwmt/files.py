@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import time
 import uuid
 from pathlib import Path
@@ -13,6 +14,7 @@ JUNK = {".git", ".venv", "venv", "env", "node_modules", "__pycache__", ".pytest_
         ".dart_tool", "build", "dist", "output", "release", "shots", "Library", "Temp", "Logs", "obj", ".idea", ".vs"}
 CACHES = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
 UNITY_CACHES = {"Library", "Temp", "Logs", "obj"}
+SERVICE = re.compile(r"editor\.lock(\.nested)?(\.\d+\.tmp)?|InitTestScene.*\.unity(\.meta)?|.*\.py[co]")
 
 
 def patient(action):
@@ -95,7 +97,7 @@ def walk(root, skip=JUNK):
             yield Path(folder) / name
 
 
-def inputs(root, exclude=()):
+def inputs(root, exclude=(), skip=frozenset()):
     excluded = {os.path.normcase(os.path.abspath(path)) for path in exclude}
     seen = set()
     for folder, folders, names in os.walk(root, followlinks=True):
@@ -104,14 +106,15 @@ def inputs(root, exclude=()):
             folders[:] = []
             continue
         seen.add(real)
-        skip = CACHES | UNITY_CACHES if os.path.isfile(os.path.join(folder, "ProjectSettings", "ProjectVersion.txt")) else CACHES
-        folders[:] = [name for name in folders if name not in skip
+        skipped = CACHES | skip
+        if os.path.isfile(os.path.join(folder, "ProjectSettings", "ProjectVersion.txt")):
+            skipped |= UNITY_CACHES
+        folders[:] = [name for name in folders if name not in skipped
                       and not os.path.isfile(os.path.join(folder, name, "pyvenv.cfg"))
                       and os.path.normcase(os.path.abspath(os.path.join(folder, name))) not in excluded]
         for name in names:
             full = os.path.join(folder, name)
-            if (name.endswith((".pyc", ".pyo")) or name.startswith(("editor.lock", "InitTestScene"))
-                    or os.path.normcase(os.path.abspath(full)) in excluded):
+            if SERVICE.fullmatch(name) or os.path.normcase(os.path.abspath(full)) in excluded:
                 continue
             yield Path(full)
 
@@ -126,6 +129,18 @@ def manifest(base, paths):
         found[os.path.relpath(path, base).replace(os.sep, "/")] = hashlib.sha256(data).hexdigest()
 
     return found
+
+
+def stamp(base, paths):
+    total = hashlib.sha256()
+    for path in sorted(paths):
+        try:
+            info = path.stat()
+        except FileNotFoundError:
+            continue
+        total.update(f"{path.relative_to(base).as_posix()}|{info.st_size}|{info.st_mtime_ns}\n".encode())
+
+    return total.hexdigest()
 
 
 def fingerprint(entries):

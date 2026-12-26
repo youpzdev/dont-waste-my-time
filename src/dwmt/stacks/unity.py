@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 from dwmt.errors import BuildFailed, Infra
-from dwmt.files import inputs, load_state, manifest, read_json, remove, walk, write_atomic
+from dwmt.files import inputs, load_state, manifest, read_json, remove, stamp, walk, write_atomic
 from dwmt.messages import t
 from dwmt.output import screen
 from dwmt.stacks.base import Stack, case
@@ -132,20 +132,13 @@ class Unity(Stack):
         folders = [self.assets, self.path / "ProjectSettings", self.path / "Packages", *self.local_packages()]
         folders += [self.path / folder for folder in self.options.get("content", [])]
         files = {path for folder in folders for path in inputs(folder, self.exclude)}
-        found = manifest(self.path, files)
+        found = dict(manifest(self.path, files), **self.watched())
 
         return {suite: found for suite in suites}
 
     def stamp(self):
-        total = hashlib.sha256()
-        for folder in ("Assets", "Packages", "ProjectSettings"):
-            for path in sorted(walk(self.path / folder, skip=set())):
-                if path.name.startswith("InitTestScene"):
-                    continue
-                info = path.stat()
-                total.update(f"{path.relative_to(self.path).as_posix()}|{info.st_size}|{info.st_mtime_ns}\n".encode())
-
-        return total.hexdigest()
+        return stamp(self.path, (path for folder in ("Assets", "Packages", "ProjectSettings")
+                                 for path in walk(self.path / folder, skip=set()) if not path.name.startswith("InitTestScene")))
 
     def cli(self):
         chosen = os.environ.get("DWMT_UNITY_CLI")

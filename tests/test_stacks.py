@@ -3,8 +3,12 @@ import os
 import sys
 from pathlib import Path
 
+import pytest
+
 from dwmt import system
-from dwmt.files import read_json
+from dwmt.files import fingerprint, read_json
+from dwmt.stacks.flutter import Flutter
+from dwmt.stacks.unity import Unity
 
 
 def test_pytest_reruns_only_files_that_import_the_change(box):
@@ -93,3 +97,28 @@ def test_a_briefly_busy_file_is_read_not_taken_for_missing(tmp_path, monkeypatch
 
     monkeypatch.setattr(Path, "read_text", busy_once)
     assert read_json(target) == {"code": 0}
+
+
+@pytest.mark.parametrize("marker, stack", [("pubspec.yaml", Flutter), ("ProjectSettings/ProjectVersion.txt", Unity)])
+def test_listed_variable_is_part_of_the_key(tmp_path, monkeypatch, marker, stack):
+    path = tmp_path / marker
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("name: app\n", encoding="utf-8")
+    made = stack(tmp_path, {})
+    made.env = ["API_URL"]
+    seen = []
+    for value in (None, "", "good", "broken"):
+        monkeypatch.delenv("API_URL", raising=False)
+        if value is not None:
+            monkeypatch.setenv("API_URL", value)
+        seen.append(fingerprint(made.manifests({"suite"})["suite"]))
+    assert len(set(seen)) == 4, seen
+
+
+@pytest.mark.parametrize("name", ["test/output/golden.json", "assets/build/data.json", "local/env/value.dart"])
+def test_flutter_folders_with_common_names_are_inputs(tmp_path, name):
+    for path, text in (("pubspec.yaml", "name: app\ndependencies:\n  local:\n    path: local\n"), ("test/a_test.dart", ""), (name, "1")):
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text, encoding="utf-8")
+    found = Flutter(tmp_path, {}).manifests({"test/a_test.dart"})["test/a_test.dart"]
+    assert name in found, sorted(found)

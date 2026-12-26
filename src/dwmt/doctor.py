@@ -24,7 +24,7 @@ def reloads_on_play(path):
 
 def check(project):
     line(True, "doctor_python", version=platform.python_version())
-    line(True, "doctor_project", root=project.root, stacks=", ".join(stack.name for stack in project.stacks))
+    line(True, "doctor_project", root=project.root, stacks=", ".join(stack.label() for stack in project.stacks))
     free = system.free_mb()
     need = max([4096, *(stack.min_free_mb for stack in project.stacks)])
     line(free >= need, "doctor_memory" if free >= need else "doctor_memory_low", free=free)
@@ -34,7 +34,7 @@ def check(project):
             if found:
                 line(True, "doctor_tool", tool=stack.tool, path=found)
             else:
-                line(False, "doctor_tool_missing", tool=stack.tool, stack=stack.name)
+                line(False, "doctor_tool_missing", tool=stack.tool, stack=stack.label())
         if not isinstance(stack, Unity):
             continue
         seconds = stack.reload_seconds()

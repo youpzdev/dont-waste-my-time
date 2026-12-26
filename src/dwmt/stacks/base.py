@@ -1,7 +1,7 @@
-import hashlib
+import os
 from pathlib import Path
 
-from dwmt.files import walk
+from dwmt.files import stamp, walk
 
 
 def case(name, status, message="", seconds=0.0):
@@ -24,6 +24,9 @@ class Stack:
         self.exclude = ()
         self.env = []
 
+    def label(self):
+        return self.name
+
     def suites(self):
         raise NotImplementedError
 
@@ -41,6 +44,12 @@ class Stack:
     def manifests(self, suites):
         raise NotImplementedError
 
+    def variables(self):
+        return self.env
+
+    def watched(self):
+        return {f"<env {name}>": os.environ.get(name) for name in self.variables()}
+
     def forget(self):
         pass
 
@@ -48,13 +57,8 @@ class Stack:
         pass
 
     def stamp(self):
-        total = hashlib.sha256()
-        for path in sorted(walk(self.path)):
-            if path.suffix not in (".pyc", ".log") and path.name != "editor.lock":
-                info = path.stat()
-                total.update(f"{path.relative_to(self.path).as_posix()}|{info.st_size}|{info.st_mtime_ns}\n".encode())
-
-        return total.hexdigest()
+        return stamp(self.path, (path for path in walk(self.path)
+                                 if path.suffix not in (".pyc", ".log") and path.name != "editor.lock"))
 
     def run(self, jobs, waiter):
         raise NotImplementedError

@@ -89,7 +89,8 @@ class Batch:
 
     def stage(self, text):
         screen.stage(text, self.leader, len(self.requests))
-        write_atomic(self.project.status, {"leader": self.leader, "merged": len(self.requests), "stage": text})
+        write_atomic(self.project.status, {"leader": self.leader, "merged": len(self.requests), "stage": text,
+                                            "ids": [request["id"] for request in self.requests]})
 
     def split(self, jobs, cache, hashes):
         todo = set()
@@ -123,7 +124,7 @@ class Batch:
 
         self.empty = []
         if any(request["kind"] != "draft" for request in self.requests):
-            self.empty = [t("stack_empty", stack=stack.name, path=stack.path)
+            self.empty = [t("stack_empty", stack=stack.label(), path=stack.path)
                           for stack in self.project.stacks if not stack.suites()]
 
         return list(dict.fromkeys(job for request in self.requests for job in request["jobs"]))
@@ -150,7 +151,7 @@ class Batch:
     def perform(self, jobs, cache, hashes):
         owner = f"dwmt-{self.leader}"
         with self.slot(owner, 0):
-            self.stage(t("stage_editor"))
+            self.stage(t(self.project.preparing()))
             began, held = time.time(), self.waiter.total()
             for index in sorted({job[0] for job in self.split(jobs, cache, hashes)}):
                 stack = self.project.stacks[index]
@@ -168,7 +169,7 @@ class Batch:
             if not run:
                 continue
             with self.slot(owner, stack.min_free_mb):
-                self.stage(t("stage_tests", stack=stack.name))
+                self.stage(t("stage_tests", stack=stack.label()))
                 began, held = time.time(), self.waiter.total()
                 results = stack.run(run, self.waiter)
                 self.run_seconds += time.time() - began - (self.waiter.total() - held)
@@ -280,7 +281,7 @@ def pending(project):
         if system.process_started(request["pid"]) != request["born"]:
             screen.say(t("request_dropped", who=request["who"], pid=request["pid"]))
             remove(path)
-        elif not (project.results / path.name).exists():
+        elif request["kind"] != "script" and not (project.results / path.name).exists():
             found.append(request)
 
     return sorted(found, key=lambda request: request["time"])
@@ -332,6 +333,11 @@ def nested_in_script(project):
             and read_lock(project.lock) == os.environ.get("DWMT_HOLDER"))
 
 
+def ticket(who, kind):
+    return {"id": f"{time.time():.6f}-{uuid.uuid4().hex[:6]}", "who": who, "kind": kind, "pid": os.getpid(),
+            "born": system.process_started(os.getpid()), "time": time.time()}
+
+
 def submit(project, kind, who, filters, again, wait):
     jobs = []
     if kind == "draft":
@@ -340,8 +346,7 @@ def submit(project, kind, who, filters, again, wait):
         if len(filters) > DRAFT_LIMIT:
             raise Infra(t("draft_many", limit=DRAFT_LIMIT, count=len(filters)))
         jobs = list(dict.fromkeys(project.resolve(text) for text in filters))
-    request = {"id": f"{time.time():.6f}-{uuid.uuid4().hex[:6]}", "who": who, "kind": kind, "jobs": jobs,
-               "again": again, "environment": project.environment(), "pid": os.getpid(), "born": system.process_started(os.getpid()), "time": time.time()}
+    request = dict(ticket(who, kind), jobs=jobs, again=again, environment=project.environment())
     mine = project.queue / f"{request['id']}.json"
     answer = project.results / mine.name
     if kind == "draft" and not again:
@@ -395,13 +400,17 @@ def script(project, who, command, wait, limit):
     waiter = Waiter(project.status, wait)
     arrived, build, spent, code = time.time(), 0, 0, 3
     waited, locked, skipped, built = 0, False, 0, 0
+    request = ticket(who, "script")
+    mine = project.queue / f"{request['id']}.json"
+    write_atomic(mine, request)
     try:
         while not try_lock(project.lock, f"dwmt-{who}"):
             waiter.wait(t("lock_held", holder=owner_of(project.lock)), "lock", quiet=5)
         locked = waiter.leading = True
         waited = time.time() - arrived
+        write_atomic(project.status, {"ids": [request["id"]]})
         with slot(f"dwmt-{who}", max(stack.min_free_mb for stack in project.stacks), waiter):
-            screen.stage(t("stage_editor"), who, 1)
+            screen.stage(t(project.preparing()), who, 1)
             began, held = time.time(), waiter.total()
             try:
                 for stack in project.stacks:
@@ -428,6 +437,7 @@ def script(project, who, command, wait, limit):
                     screen.say(t("script_play"))
     finally:
         screen.clear()
+        remove(mine)
         if locked:
             try:
                 remove(project.status)

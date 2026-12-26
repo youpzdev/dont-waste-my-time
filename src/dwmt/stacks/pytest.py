@@ -38,7 +38,7 @@ def pytest_collection_finish(session):
         json.dump(sorted(found), stream)
 """
 PACKAGES = ("import sys, importlib.metadata as m; print(sys.version); "
-            "print(sorted(f'{d.metadata[\'Name\']}=={d.version}' for d in m.distributions()))")
+            "print(sorted('%s==%s' % (d.metadata['Name'], d.version) for d in m.distributions()))")
 DYNAMIC_CALLS = ("import_module", "__import__", "spec_from_file_location", "run_path", "run_module", "importorskip",
                  "exec", "eval")
 PLUGIN_OPTION = re.compile(r"(?:^|[\s\"'\[,])-p(?:[\s\"',]|$)|pytest_plugins", re.M)
@@ -150,7 +150,7 @@ class Pytest(Stack):
     def manifests(self, suites):
         found = manifest(self.root, inputs(self.root, self.exclude))
         found["<python>"] = self.python() + " " + self.packages()
-        found.update({f"<env {name}>": os.environ.get(name, "") for name in self.variables()})
+        found.update(self.watched())
 
         return {suite: found for suite in suites}
 

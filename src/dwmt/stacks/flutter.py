@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dwmt import system
 from dwmt.errors import BuildFailed, Infra
-from dwmt.files import manifest, walk
+from dwmt.files import inputs, manifest
 from dwmt.messages import t
 from dwmt.output import screen
 from dwmt.stacks.base import Stack, case
@@ -23,10 +23,10 @@ class Flutter(Stack):
         pubspec = (self.path / "pubspec.yaml").read_text(encoding="utf-8-sig")
         package = re.search(r"^name:\s*(\w+)", pubspec, re.M)
         common = [path for path in (self.path / "pubspec.yaml", self.path / "pubspec.lock") if path.is_file()]
-        common += [path for path in walk(self.path / "test") if path.suffix != ".dart" or path.name == "flutter_test_config.dart"]
-        common += list(walk(self.path / "assets"))
+        common += [path for path in inputs(self.path / "test", self.exclude) if path.suffix != ".dart" or path.name == "flutter_test_config.dart"]
+        common += list(inputs(self.path / "assets", self.exclude))
         for local in re.findall(r"^\s+path:\s*['\"]?([^'\"\r\n#]+)", pubspec, re.M):
-            common += list(walk(self.path / local.strip()))
+            common += list(inputs(self.path / local.strip(), self.exclude, {".dart_tool"}))
         result = {}
         for suite in suites:
             found, queue = set(), [self.path / suite]
@@ -42,7 +42,7 @@ class Flutter(Stack):
                             queue.append(self.path / "lib" / target.split("/", 1)[1])
                         elif ":" not in target and target.endswith(".dart"):
                             queue.append(Path(os.path.normpath(current.parent / target)))
-            result[suite] = manifest(self.path, found | set(common))
+            result[suite] = dict(manifest(self.path, found | set(common)), **self.watched())
 
         return result
 
