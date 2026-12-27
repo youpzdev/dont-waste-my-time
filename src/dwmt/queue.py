@@ -508,6 +508,14 @@ def submit(project, kind, who, filters, again, wait):
     return report["code"]
 
 
+def check_left_playing(stack):
+    try:
+        if stack.play_mode() != "stopped":
+            screen.say(t("script_play"))
+    except Infra as error:
+        screen.say(t("script_unseen", error=error))
+
+
 def script(project, who, command, wait, limit):
     if not command:
         raise Infra(t("script_empty"))
@@ -554,8 +562,8 @@ def script(project, who, command, wait, limit):
             if result:
                 screen.say(t("script_code", code=result))
             for stack in project.stacks:
-                if isinstance(stack, Unity) and stack.play_mode() != "stopped":
-                    screen.say(t("script_play"))
+                if isinstance(stack, Unity):
+                    check_left_playing(stack)
     finally:
         screen.clear()
         remove(mine)

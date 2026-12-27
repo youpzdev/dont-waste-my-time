@@ -42,8 +42,8 @@ def glitch(kind):
     return True
 
 
-def fail():
-    text = state().get("glitch_text", "Failed to execute command: Invalid response format from Pipeline server")
+def fail(text=None):
+    text = text or state().get("glitch_text", "Failed to execute command: Invalid response format from Pipeline server")
     print(json.dumps({"success": False, "data": None, "errors": [{"code": "COMMAND_FAILED", "message": text}]}, ensure_ascii=False))
     sys.exit(1)
 
@@ -66,8 +66,14 @@ if args[0] == "status":
     note("status")
     time.sleep(delays.get("status", 0))
     answer({})
+if args == ["command", "console.get", "--level", "error"]:
+    note("console")
+    answer({"result": {"entries": [{"level": "error", "message": text} for text in editor["console"]]}})
 if args[0] == "recompile":
     note("recompile")
+    if "console" in editor:
+        fail("Pipeline server returned 400 Bad Request: Command Execution Failed. Scripts still have compile errors; "
+             "nothing was recompiled. Read them with the console get command.")
     sources = sorted((project / "Assets").rglob("*.cs"))
     if editor.get("metas"):
         for source in sources:

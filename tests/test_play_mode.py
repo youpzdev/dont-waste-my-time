@@ -1,7 +1,10 @@
 import json
 import subprocess
+import sys
 import time
 from types import SimpleNamespace
+
+import pytest
 
 from apps import put
 from dwmt.stacks import unity
@@ -134,3 +137,22 @@ def test_call_that_hung_until_the_timeout_is_repeated(monkeypatch, tmp_path):
     stack.path = tmp_path
     stack.cli = lambda: ["unity"]
     assert (stack.command("editor.status"), len(calls)) == ("fine", 2)
+
+
+@pytest.mark.parametrize("console, expected", [
+    (["Assets\\A.cs(1,2): error CS0103: The name 'Missing' does not exist", "NullReferenceException: old noise"],
+     ["Assets\\A.cs(1,2): error CS0103"]),
+    (["NullReferenceException: old noise"], ["Scripts still have compile errors"])], ids=["listed", "not listed"])
+def test_errors_left_from_an_earlier_build_are_a_build_failure(box, console, expected):
+    box.set(console=console)
+    code, out = box.run("draft", "w", "ATests")
+    assert (code, box.runs(), len(box.log("recompile"))) == (2, [], 1), f"got {code}, {box.log()}:\n{out}"
+    assert all(text in out for text in expected) and "old noise" not in out, out
+
+
+def test_script_that_closes_the_editor_keeps_its_own_code(box):
+    close = ("import json, pathlib, sys; path = pathlib.Path(sys.argv[1]); data = json.loads(path.read_text()); "
+             "data.update(glitch={'status': 99}, glitch_text='Pipeline instance not found'); path.write_text(json.dumps(data))")
+    code, out = box.run("script", "w", "--", sys.executable, "-c", close, str(box.path / "editor.json"))
+    assert code == 0 and "Pipeline instance not found" in out, f"expected 0, got {code}:\n{out}"
+    assert box.journal()[-1]["code"] == 0

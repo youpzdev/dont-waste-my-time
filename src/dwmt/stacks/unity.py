@@ -30,6 +30,8 @@ ATTRIBUTE = (r"\[(?:[^\[\]\n]*?,\s*)?(?:[\w.]+\.)?(?:UnityTest|TestCaseSource|Te
              r"(?:Attribute)?\s*[\](,]")
 TRANSIENT = ("timed out", "unreachable", "refused", "reload", "not connected", "invalid response format",
              "http 400: bad request")
+STILL_BROKEN = "still have compile errors"
+COMPILE_ERROR = re.compile(r"\berror [A-Z]+\d+:")
 MISSING = ("pipeline instance", "экземпляр pipeline")
 PATIENCE = 60
 PAUSE = 2
@@ -129,7 +131,7 @@ class Unity(Stack):
         self.tests = path / options.get("tests", "Assets/Tests")
         self.state = None
         self.marker = None
-        self.known = {}
+        self.known = None
         self.built = None
         self.late = ""
         self.fresh = None
@@ -176,9 +178,20 @@ class Unity(Stack):
         folders += [self.path / folder for folder in self.options.get("content", [])]
         files = {path for folder in folders for path in inputs(folder, self.exclude)}
         files |= {path for path in self.local_packages() if path.is_file()}
+        store = self.state and self.state / f"digests-{self.mark()}.json"
+        if self.known is None:
+            self.known = store and load_state(store) or {}
+        before = dict(self.known)
         found = dict(manifest(self.path, files, self.known), **self.watched())
+        names = {str(path) for path in files}
+        self.known = {name: entry for name, entry in self.known.items() if name in names}
+        if store and self.known != before:
+            write_atomic(store, self.known)
 
         return {suite: found for suite in suites}
+
+    def mark(self):
+        return hashlib.sha256(str(self.path).encode()).hexdigest()[:8]
 
     def stamp(self):
         folders = [*(self.path / name for name in ("Assets", "Packages", "ProjectSettings")), *self.local_packages()]
@@ -265,9 +278,8 @@ class Unity(Stack):
                 waiter.wait(t("play_foreign"), "play")
 
     def build(self, waiter):
-        mark = hashlib.sha256(str(self.path).encode()).hexdigest()[:8]
-        self.built = self.state / f"built-{mark}.json"
-        self.fresh = self.state / f"fresh-{mark}.json"
+        self.built = self.state / f"built-{self.mark()}.json"
+        self.fresh = self.state / f"fresh-{self.mark()}.json"
         stamp = self.stamp()
         last = load_state(self.built)
         self.skipped_build = bool(last) and last["stamp"] == stamp
@@ -350,9 +362,19 @@ class Unity(Stack):
                 self.ready()
                 return
             last = json.dumps(answer.get("errors") or data, ensure_ascii=False)[:600]
+            if STILL_BROKEN in last.lower():
+                raise BuildFailed(self.console_errors() or [last])
             screen.say(t("recompile_retry", attempt=attempt + 1, answer=last))
             self.ready()
         raise Infra(t("recompile_failed", answer=last))
+
+    def console_errors(self):
+        try:
+            entries = self.command("console.get", "--level", "error")["entries"]
+        except Infra as error:
+            return [str(error)]
+
+        return list(dict.fromkeys(entry["message"] for entry in entries if COMPILE_ERROR.search(entry["message"])))
 
     def ready(self):
         answer = self.unity("status", "--until-ready", timeout=420)

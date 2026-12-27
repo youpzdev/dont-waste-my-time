@@ -126,12 +126,13 @@ def inputs(root, exclude=(), skip=frozenset()):
 
 def digest(path, known):
     info = path.stat()
-    mark = (info.st_size, info.st_mtime_ns, info.st_ino)
-    if known is not None and path in known and known[path][0] == mark:
-        return known[path][1]
+    touched = system.change_time(path, info)
+    name, mark = str(path), f"{info.st_size}:{info.st_mtime_ns}:{touched}:{info.st_ino}"
+    if touched and known is not None and name in known and known[name][0] == mark:
+        return known[name][1]
     result = hashlib.sha256(path.read_bytes()).hexdigest()
-    if known is not None and time.time_ns() - info.st_mtime_ns > SETTLED_NS:
-        known[path] = (mark, result)
+    if touched and known is not None and time.time_ns() - max(touched, info.st_mtime_ns) > SETTLED_NS:
+        known[name] = [mark, result]
 
     return result
 

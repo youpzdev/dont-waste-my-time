@@ -27,7 +27,18 @@ if WINDOWS:
     kernel.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
     kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.c_void_p] * 4
     kernel.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD,
+                                   wintypes.DWORD, wintypes.HANDLE]
+    kernel.CreateFileW.restype = wintypes.HANDLE
+    kernel.GetFileInformationByHandleEx.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
     kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+
+    READ_ATTRIBUTES, SHARE_ALL, OPEN_EXISTING, BACKUP_SEMANTICS = 0x80, 7, 3, 0x02000000
+    EPOCH = 116444736000000000
+
+    class FileTimes(ctypes.Structure):
+        _fields_ = [(name, ctypes.c_int64) for name in ("created", "accessed", "written", "changed")]
+        _fields_ += [("attributes", wintypes.DWORD)]
 else:
     import fcntl
 
@@ -37,11 +48,27 @@ def home():
     if chosen:
         return Path(chosen).resolve()
     if WINDOWS:
-        return Path(os.environ["LOCALAPPDATA"]) / "dwmt"
+        return Path.home() / ".dwmt"
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / "dwmt"
 
     return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") / "dwmt"
+
+
+def change_time(path, info):
+    if not WINDOWS:
+        return info.st_ctime_ns
+    handle = kernel.CreateFileW(str(path), READ_ATTRIBUTES, SHARE_ALL, None, OPEN_EXISTING, BACKUP_SEMANTICS, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    times = FileTimes()
+    try:
+        if not kernel.GetFileInformationByHandleEx(handle, 0, ctypes.byref(times), ctypes.sizeof(times)):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        kernel.CloseHandle(handle)
+
+    return (times.changed - EPOCH) * 100 if times.changed else 0
 
 
 def process_started(pid):

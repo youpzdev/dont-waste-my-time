@@ -67,6 +67,8 @@ TABLE = {
     "script_nested": ("dwmt was called from inside its own script command, that would deadlock",
                       "dwmt вызван из-под своего же script, это мёртвая блокировка"),
     "script_code": ("command exited with code {code}", "команда вышла с кодом {code}"),
+    "script_unseen": ("could not check whether the command left Play Mode on: {error}",
+                      "не проверено, оставила ли команда Play Mode: {error}"),
     "script_play": ("the editor was left in Play Mode after the command; stop it in your own command",
                     "после команды редактор остался в Play Mode, сам не гашу: останови в своей команде"),
 

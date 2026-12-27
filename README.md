@@ -81,6 +81,7 @@ Three agents from the same session. `interact` came first, waited for other agen
 | a domain reload got slow | says so in `dwmt doctor`; restarts the editor only if you set `restart` |
 | a Unity run got lost | says so 45 s after Play Mode ended instead of waiting for the full limit |
 | the reader closed the pipe, as in `dwmt draft w \| head` | goes quiet, finishes the run and returns its real exit code |
+| scripts are still broken since an earlier build | exits with `2` at once and lists the compiler errors from the editor console |
 | the process holding the lock died | removes the lock |
 | Flutter would eat all the memory | waits for 8 GB free, and allows two heavy runs per machine |
 
@@ -226,7 +227,7 @@ Unity, Flutter and pytest projects under the root are found without any config.
 
 | Variable | Meaning |
 |---|---|
-| `DWMT_HOME` | Where queue, cache and journal live |
+| `DWMT_HOME` | Where queue, cache and journal live; on Windows `~/.dwmt` |
 | `DWMT_LANG` | `en` or `ru`, otherwise the system language |
 | `DWMT_DEBUG` | `1` prints the traceback of an unexpected error |
 | `DWMT_UNITY_CLI` | Command used instead of `unity` |
