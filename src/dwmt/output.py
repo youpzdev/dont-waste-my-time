@@ -26,7 +26,7 @@ class Pipe(io.RawIOBase):
         try:
             return os.write(self.target, data)
         except OSError as error:
-            if error.errno not in (errno.EPIPE, errno.EINVAL):
+            if error.errno not in (errno.EPIPE, errno.EINVAL, errno.ECONNRESET):
                 raise
             self.closed_by_reader = True
             return len(data)
@@ -34,7 +34,10 @@ class Pipe(io.RawIOBase):
 
 def outlive_reader(stream):
     raw = getattr(stream.buffer, "raw", None)
-    if not isinstance(raw, io.FileIO) or not stat.S_ISFIFO(os.fstat(raw.fileno()).st_mode):
+    if not isinstance(raw, io.FileIO):
+        return stream
+    mode = os.fstat(raw.fileno()).st_mode
+    if not stat.S_ISFIFO(mode) and not stat.S_ISSOCK(mode):
         return stream
 
     return io.TextIOWrapper(io.BufferedWriter(Pipe(raw.fileno())), encoding=stream.encoding, errors=stream.errors,
