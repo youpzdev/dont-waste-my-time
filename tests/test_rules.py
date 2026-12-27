@@ -96,7 +96,7 @@ def test_utf16_is_refused(app):
 
 def test_version(app):
     code, out = dwmt(app, "--version")
-    assert code == 0 and out == "dwmt 0.2.0\n", out
+    assert code == 0 and out == "dwmt 0.3.0\n", out
 
 
 @pytest.mark.parametrize("fence", [b"```", b"~~~~"])
